@@ -74,6 +74,15 @@ class ReviewIn(BaseModel):
     action: Literal["pending", "approve"] = Field(
         ..., description="pending=报待核；approve=单件核准后交付"
     )
+    seq: int | None = Field(
+        default=None,
+        ge=1,
+        description=(
+            "签收序号（即下载响应头 X-Report-Seq / 版本列表里的 seq）。"
+            "带序号时结论登记到该版本，换版后也可登记原版；"
+            "省略（旧请求）时结论记在受理时该件的当前生效版本。"
+        ),
+    )
     note: str | None = Field(None, description="复核备注（可选，记入 WAL）")
 
 
@@ -136,7 +145,7 @@ a{color:#0f766e} code{background:#f1f5f9;padding:2px 6px;border-radius:4px}
 <ol>
 <li><code>POST /api/v1/lines/{line}/parts/{part}/reports</code> 提交报告（multipart 的 <code>file</code> 或 octet-stream）。</li>
 <li><code>POST /api/v1/lines/{line}/review-gate</code> 暂停/恢复某产线核验。</li>
-<li><code>POST /api/v1/lines/{line}/parts/{part}/review</code> 单件报待核或核准。</li>
+<li><code>POST /api/v1/lines/{line}/parts/{part}/review</code> 单件报待核或核准；可带 <code>seq</code>（下载响应头 <code>X-Report-Seq</code>）登记到指定版本，省略则记当前版；正文缺失/损坏时核准被拒且原结论保留。</li>
 <li><code>POST /api/v1/lines/{line}/verify</code> 全量校验，损坏件进入补测清单。</li>
 <li><code>GET /api/v1/lines/{line}/retest-list</code> 取须补测件号；坏件下载返回 409。</li>
 <li>补测报告用同一 <code>{part}</code> 再次提交，即退出清单并以原号取到新报告。</li>
@@ -207,7 +216,7 @@ def get_part(
 @app.get(
     "/api/v1/lines/{line}/parts/{part}/versions",
     tags=["台账"],
-    summary="同一件号的全部签收版本（原件 + 历次补测）",
+    summary="同一件号的全部签收版本（原件 + 历次补测），逐版显示各自的复核结论",
 )
 def list_versions(
     request: Request,
@@ -301,9 +310,20 @@ async def submit_report(
 @app.get(
     "/api/v1/lines/{line}/parts/{part}/download",
     tags=["报告下载"],
-    summary="按产线+件号下载当前生效原始报告（下载前校验 sha256，坏件拒绝）",
+    summary=(
+        "按产线+件号下载当前生效原始报告（下载前校验 sha256，坏件拒绝）；"
+        "响应头 X-Report-Seq 即签收序号，可原样填入复核接口的 seq 字段"
+    ),
     responses={
-        200: {"content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}}},
+        200: {
+            "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}},
+            "headers": {
+                "X-Report-Seq": {
+                    "description": "本版本的签收序号；复核登记时作为 review 请求体的 seq 回传",
+                    "schema": {"type": "integer"},
+                }
+            },
+        },
         404: {"description": "件号未签收或正文缺失"},
         409: {"description": "REPORT_CORRUPT：正文校验和不一致，拒绝下载，须补测"},
     },
@@ -361,7 +381,17 @@ def set_review_gate(
 @app.post(
     "/api/v1/lines/{line}/parts/{part}/review",
     tags=["核验流程"],
-    summary="单件复核结论：pending 报待核 / approve 核准后交付",
+    summary="单件复核结论：pending 报待核 / approve 核准（可按下载响应里的签收序号登记到指定版本）",
+    responses={
+        404: {"description": "件号未签收，或 seq 不匹配该件任何签收版本（REPORT_VERSION_NOT_FOUND）"},
+        409: {
+            "description": (
+                "REVIEW_PAUSED：产线核验暂停；"
+                "REPORT_CORRUPT：核准前正文校验与签收时不符，拒绝核准且保留原结论；"
+                "BLOB_MISSING：正文文件缺失，拒绝核准"
+            )
+        },
+    },
 )
 def review_part(
     body: ReviewIn,
@@ -378,14 +408,18 @@ def review_part(
             "REVIEW_PAUSED",
             f"产线 {line} 核验处于暂停状态，不能登记复核结论；请先恢复核验",
         )
-    rec = s.add_review(line, part, body.action, body.note)
+    # add_review 内部：解析目标版本（缺省=当前版）；approve 先校验正文，
+    # 缺失/损坏直接抛 404/409，不写 WAL、原版本结论保持不变。
+    rec = s.add_review(line, part, body.action, body.note, body.seq)
     label = {"pending": "已报待核", "approve": "已单件核准，可交付"}[body.action]
     return {
         "line": line,
         "part": part,
         "review_state": body.action,
+        "seq": rec["target_seq"],
+        "target_seq": rec["target_seq"],
         "record_seq": rec["seq"],
-        "message": label,
+        "message": f"{label}（签收序号 {rec['target_seq']} 的版本）",
     }
 
 

@@ -503,6 +503,15 @@ class Drill:
             "GET", f"/api/v1/lines/{line}/parts/{part}/download", timeout=300
         )
 
+    def review(self, line: str, part: str, action: str,
+               seq: int | None = None, note: str | None = None) -> tuple[int, dict[str, Any]]:
+        payload: dict[str, Any] = {"action": action}
+        if seq is not None:
+            payload["seq"] = seq
+        if note is not None:
+            payload["note"] = note
+        return self.api_json("POST", f"/api/v1/lines/{line}/parts/{part}/review", payload)
+
     def open_half_upload(
         self, line: str, part: str, payload: bytes, send_bytes: int
     ) -> http.client.HTTPConnection:
@@ -802,7 +811,7 @@ class Drill:
 
         # 阶段 6：甲线单件待核/核准 + 全量核验 + 补测清单
         t0 = time.time()
-        self.phase("6 恢复甲线核验：20 件报待核、20 件单件核准（含 A-032），随后全量核验")
+        self.phase("6 恢复甲线核验：20 件报待核、19 件核准 + 损坏件 A-032 核准被拒且保留原结论，随后全量核验")
         st, data = self.api_json("POST", f"/api/v1/lines/{self.la}/review-gate", {"mode": "active"})
         self.check("甲线核验恢复 active", st == 200 and data.get("gate") == "active", f"status={st}")
 
@@ -815,17 +824,40 @@ class Drill:
             if not (st == 200 and data.get("review_state") == "pending"):
                 review_fail.append((p, st))
         self.check("甲线 20 件逐件报待核成功", not review_fail, f"failures={review_fail[:5]}")
+        # 先给 A-032 报待核，制造“原结论”：随后核准被拒时该结论必须保留
+        st, data = self.api_json(
+            "POST", f"/api/v1/lines/{self.la}/parts/{self.target_part}/review",
+            {"action": "pending", "note": "损坏件先报待核，用于验证拒核准后原结论保留"},
+        )
+        self.check(f"损坏件 {self.target_part} 报待核成功（pending 不校验正文）",
+                   st == 200 and data.get("review_state") == "pending",
+                   f"status={st} body={json.dumps(data, ensure_ascii=False)[:200]}")
+        approve_fail = []
         for p in approve_parts:
             st, data = self.api_json("POST", f"/api/v1/lines/{self.la}/parts/{p}/review",
                                      {"action": "approve", "note": "演练单件核准交付"})
             if not (st == 200 and data.get("review_state") == "approve"):
-                review_fail.append((p, st))
-        self.check("甲线 20 件逐件核准成功（含事后查出损坏的 A-032）", not review_fail, f"failures={review_fail[:5]}")
+                approve_fail.append((p, st, data.get("error", {}).get("code")))
+        # A-032 正文已在阶段 3 损坏：核准必须 409 REPORT_CORRUPT，其余 19 件成功
+        bad_entry = [x for x in approve_fail if x[0] == self.target_part]
+        self.check(
+            f"损坏件 {self.target_part} 核准被拒：409 REPORT_CORRUPT（正文与签收时不符）",
+            len(bad_entry) == 1 and bad_entry[0][1] == 409 and bad_entry[0][2] == "REPORT_CORRUPT",
+            f"approve_fail={approve_fail[:5]}",
+        )
+        other_fail = [x for x in approve_fail if x[0] != self.target_part]
+        self.check("其余 19 件逐件核准成功", not other_fail, f"failures={other_fail[:5]}")
+
+        st, meta = self.api_json("GET", f"/api/v1/lines/{self.la}/parts/{self.target_part}")
+        self.check(f"拒核准后 {self.target_part} 原结论保留（仍 pending，未被改写/核准）",
+                   st == 200 and meta.get("review_state") == "pending",
+                   json.dumps(meta, ensure_ascii=False)[:300])
 
         st, detail = self.api_json("GET", f"/api/v1/lines/{self.la}")
         rc = detail.get("review_counts", {})
-        self.check("甲线复核计数 待核20/核准20/未复核24",
-                   rc.get("pending") == 20 and rc.get("approve") == 20 and rc.get("unreviewed") == 24,
+        # 20 件 pending（A-001..A-020）+ A-032 的 pending = 21；核准 19（A-021..A-040 去掉 A-032）
+        self.check("甲线复核计数 待核21/核准19/未复核24",
+                   rc.get("pending") == 21 and rc.get("approve") == 19 and rc.get("unreviewed") == 24,
                    json.dumps(rc, ensure_ascii=False))
 
         st, run = self.api_json("POST", f"/api/v1/lines/{self.la}/verify")
@@ -904,6 +936,67 @@ class Drill:
                    st == 200 and len(versions.get("versions", [])) == 2
                    and versions.get("current_seq") == new_seq,
                    json.dumps(versions, ensure_ascii=False)[:400])
+
+        # ---- 复核结论按版隔离 ----
+        v_old, v_new = versions["versions"]
+        old_seq, new_seq_val = v_old["seq"], v_new["seq"]
+        self.check("换版后新版不带旧版核准结论（补测新版 review_state 为空）",
+                   v_new.get("review_state") is None, json.dumps(v_new, ensure_ascii=False)[:300])
+        self.check("旧版结论保留在旧版上（A-032 原件仍为阶段 6 登记的 pending）",
+                   v_old.get("review_state") == "pending", json.dumps(v_old, ensure_ascii=False)[:300])
+
+        # 产线台账只显示当前版结论：当前新版无结论 -> 该件不计入 pending/approve
+        st, detail = self.api_json("GET", f"/api/v1/lines/{self.la}")
+        target_row = next((p for p in detail.get("parts", []) if p.get("part") == self.target_part), None)
+        self.check("产线台账只显示当前版结论（A-032 当前补测版为未复核）",
+                   target_row is not None and target_row.get("review_state") is None
+                   and target_row.get("seq") == new_seq_val,
+                   json.dumps(target_row, ensure_ascii=False)[:300])
+
+        # 复核员凭下载响应里的签收序号登记新版
+        st, headers, _raw = self.download(self.la, self.target_part)
+        dl_seq = int(headers.get("X-Report-Seq") or headers.get("x-report-seq") or 0)
+        self.check("下载响应头 X-Report-Seq 即补测新版签收序号", dl_seq == new_seq_val,
+                   f"header={dl_seq} want={new_seq_val}")
+        st, data = self.api_json(
+            "POST", f"/api/v1/lines/{self.la}/parts/{self.target_part}/review",
+            {"action": "approve", "seq": dl_seq, "note": "复核员凭下载签收序号核准补测新版"},
+        )
+        self.check("带签收序号核准补测新版成功",
+                   st == 200 and data.get("review_state") == "approve"
+                   and data.get("target_seq") == new_seq_val,
+                   f"status={st} body={json.dumps(data, ensure_ascii=False)[:220]}")
+
+        # 换版后仍可给原版登记（原版正文损坏：approve 必须被拒，pending 可登记）
+        st, data = self.api_json(
+            "POST", f"/api/v1/lines/{self.la}/parts/{self.target_part}/review",
+            {"action": "approve", "seq": old_seq, "note": "尝试核准损坏的原版"},
+        )
+        self.check("换版后给损坏原版登记核准被拒 409 REPORT_CORRUPT",
+                   st == 409 and data.get("error", {}).get("code") == "REPORT_CORRUPT",
+                   f"status={st} body={json.dumps(data, ensure_ascii=False)[:220]}")
+        st, data = self.api_json(
+            "POST", f"/api/v1/lines/{self.la}/parts/{self.target_part}/review",
+            {"action": "pending", "seq": old_seq, "note": "原版保留待核"},
+        )
+        self.check("换版后仍可给原版登记 pending（按版隔离，不影响新版核准）",
+                   st == 200 and data.get("target_seq") == old_seq,
+                   f"status={st} body={json.dumps(data, ensure_ascii=False)[:220]}")
+
+        st, versions = self.api_json("GET", f"/api/v1/lines/{self.la}/parts/{self.target_part}/versions")
+        v_old, v_new = versions["versions"]
+        self.check("版本列表逐版结论：原版 pending / 补测新版 approve，互不串改",
+                   v_old.get("review_state") == "pending" and v_new.get("review_state") == "approve",
+                   json.dumps(versions, ensure_ascii=False)[:400])
+
+        # 未知序号必须 404
+        st, data = self.api_json(
+            "POST", f"/api/v1/lines/{self.la}/parts/{self.target_part}/review",
+            {"action": "pending", "seq": 99_999_999},
+        )
+        self.check("复核请求带不存在的签收序号 -> 404 REPORT_VERSION_NOT_FOUND",
+                   st == 404 and data.get("error", {}).get("code") == "REPORT_VERSION_NOT_FOUND",
+                   f"status={st} body={json.dumps(data, ensure_ascii=False)[:200]}")
         self.phase_done("7_retest_sign", t0)
 
         # 阶段 8：再次重启，验证持久化
@@ -942,6 +1035,114 @@ class Drill:
             self.check(f"重启后抽查 {ln}/{p} 正文一致",
                        st == 200 and hashlib.sha256(raw).hexdigest() == want, f"status={st}")
         self.phase_done("8_final_restart", t0)
+
+        # 阶段 9：旧卷兼容——无 target_seq 的旧式 review 记录，重启后归到登记时生效版本
+        t0 = time.time()
+        self.phase("9 旧卷兼容：注入无签收序号的旧式复核记录，原卷重启后逐版查结论")
+        legacy_part = f"{self.la}-LEG"
+        legacy_v1 = make_payload(self.la, legacy_part, "legacy-v1", self.size)
+        legacy_v1_sha = hashlib.sha256(legacy_v1).hexdigest()
+        st, data = self.submit_raw(self.la, legacy_part, legacy_v1)
+        legacy_seq_v1 = data.get("seq")
+        self.check("旧卷件 v1 签收", st == 200 and data.get("sha256") == legacy_v1_sha,
+                   f"status={st}")
+        # 停机，由卷工具直接往 WAL 追加一条旧版本服务格式的 review（无 target_seq）
+        self.backend.kill()
+        self.wait_backend_stopped()
+        inj = self.backend.tool(
+            ["legacy-review", "--line", self.la, "--part", legacy_part,
+             "--action", "approve", "--note", "old-client record without seq"]
+        )
+        self.check("卷工具注入旧式 review 记录（无 target_seq、crc 合法）",
+                   inj.get("appended") is True and inj.get("has_target_seq") is False
+                   and isinstance(inj.get("seq"), int),
+                   json.dumps(inj, ensure_ascii=False)[:300])
+        self.backend.start()
+        health = self.wait_health()
+        self.boot_peaks.append(int(health.get("peak_rss_kb") or 0))
+        st, meta = self.api_json("GET", f"/api/v1/lines/{self.la}/parts/{legacy_part}")
+        self.check("重启后旧式结论归到登记时生效版本（v1=approve）",
+                   st == 200 and meta.get("seq") == legacy_seq_v1
+                   and meta.get("review_state") == "approve",
+                   json.dumps(meta, ensure_ascii=False)[:300])
+        # 再交补测 v2：旧结论必须留在 v1，当前 v2 无结论
+        legacy_v2 = make_payload(self.la, legacy_part, "legacy-v2", self.size)
+        legacy_v2_sha = hashlib.sha256(legacy_v2).hexdigest()
+        st, data = self.submit_raw(self.la, legacy_part, legacy_v2)
+        legacy_seq_v2 = data.get("seq")
+        self.check("旧卷件 v2 补测签收（当前版前进）",
+                   st == 200 and data.get("sha256") == legacy_v2_sha
+                   and legacy_seq_v2 > legacy_seq_v1, f"status={st}")
+        st, versions = self.api_json("GET", f"/api/v1/lines/{self.la}/parts/{legacy_part}/versions")
+        lv = {v["seq"]: v for v in versions.get("versions", [])}
+        self.check("版本列表逐版：v1 保留旧式 approve / v2 无结论",
+                   lv.get(legacy_seq_v1, {}).get("review_state") == "approve"
+                   and lv.get(legacy_seq_v2, {}).get("review_state") is None,
+                   json.dumps(versions, ensure_ascii=False)[:400])
+        # 再来一次重启，逐版结论仍可查（WAL 重放幂等）
+        self.backend.kill()
+        self.wait_backend_stopped()
+        self.backend.start()
+        self.wait_health()
+        st, versions = self.api_json("GET", f"/api/v1/lines/{self.la}/parts/{legacy_part}/versions")
+        lv = {v["seq"]: v for v in versions.get("versions", [])}
+        self.check("再次原卷重启后逐版结论仍可查（v1 approve / v2 空）",
+                   lv.get(legacy_seq_v1, {}).get("review_state") == "approve"
+                   and lv.get(legacy_seq_v2, {}).get("review_state") is None,
+                   json.dumps(versions, ensure_ascii=False)[:400])
+        self.phase_done("9_legacy_wal_compat", t0)
+
+        # 阶段 10：两份 64 MiB 报告并发核准期间，其他件仍可签收；峰值 RSS <= 128 MiB
+        t0 = time.time()
+        self.phase("10 两份 64 MiB 大报告并发核准，并发交错签收其他件，核对 RSS")
+        big_size = 64 * 1024 * 1024
+        big_parts = [f"{self.la}-BIG1", f"{self.la}-BIG2"]
+        big_seqs: dict[str, int] = {}
+        for bp in big_parts:
+            payload = make_payload(self.la, bp, "big-64mib", big_size)
+            st, data = self.submit_raw(self.la, bp, payload)
+            ok = st == 200 and data.get("size") == big_size
+            self.check(f"64 MiB 大报告签收 {bp}", ok, f"status={st} size={data.get('size')}")
+            big_seqs[bp] = int(data["seq"])
+            self.expected_sha[(self.la, bp)] = hashlib.sha256(payload).hexdigest()
+
+        approve_results: dict[str, tuple[int, dict[str, Any]]] = {}
+
+        def approve_big(bp: str) -> None:
+            approve_results[bp] = self.review(self.la, bp, "approve",
+                                              seq=big_seqs[bp], note="64MiB 并发核准")
+
+        t_approve = [threading.Thread(target=approve_big, args=(bp,)) for bp in big_parts]
+        for th in t_approve:
+            th.start()
+        # 核准进行中（服务端正在分块 sha256 两份 64 MiB），交错签收两件其他报告
+        small_ok = True
+        small_detail = []
+        for i, sp in enumerate(["C-001", "C-002"], start=1):
+            payload = make_payload("C", sp, "concurrent-small", self.size)
+            st, data = self.submit_raw("C", sp, payload)
+            ok = st == 200 and data.get("sha256") == hashlib.sha256(payload).hexdigest()
+            small_ok = small_ok and ok
+            small_detail.append((sp, st))
+            self.expected_sha[("C", sp)] = hashlib.sha256(payload).hexdigest()
+        for th in t_approve:
+            th.join(timeout=300)
+        self.check("两份 64 MiB 核准期间其他件仍能签收（新产线 C 两件）",
+                   small_ok, f"detail={small_detail}")
+        self.check("两份 64 MiB 报告均核准成功（流式 sha256，未读入整份正文）",
+                   all(v[0] == 200 and v[1].get("review_state") == "approve"
+                       for v in approve_results.values()),
+                   json.dumps({k: [v[0], v[1]] for k, v in approve_results.items()}, ensure_ascii=False)[:400])
+        # 新产线台账独立可见
+        st, data = self.api_json("GET", "/api/v1/lines")
+        lines = {ln["line"] for ln in data.get("lines", [])}
+        self.check("并发期间签收的 C 线进入台账", "C" in lines, f"lines={sorted(lines)}")
+        h = self.health()
+        peak_kb = int(h.get("peak_rss_kb") or 0)
+        self.check("并发核准后 /health 自报峰值 RSS 仍 <= 128 MiB",
+                   0 < peak_kb <= self.args.rss_limit_mib * 1024,
+                   f"peak_rss_kb={peak_kb} ({peak_kb / 1024:.1f} MiB)")
+        self.phase_done("10_concurrent_big_review_rss", t0)
 
         self.result["phase_timings"] = self.phase_timings
         self.result["corruption"] = self.corruption

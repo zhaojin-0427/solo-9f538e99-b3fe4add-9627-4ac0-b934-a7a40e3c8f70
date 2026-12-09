@@ -138,7 +138,9 @@ class Store:
         # key = (line, part)
         self.current: dict[tuple[str, str], dict[str, Any]] = {}
         self.versions: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
-        self.review_state: dict[tuple[str, str], dict[str, Any]] = {}
+        # 复核结论按“签收版本”隔离：review_state[(line,part)][target_seq] = 最新 review 记录。
+        # 换版后旧版结论保留、新版不继承，版本列表逐版展示，台账只取当前版。
+        self.review_state: dict[tuple[str, str], dict[int, dict[str, Any]]] = defaultdict(dict)
         self.gate_state: dict[str, dict[str, Any]] = {}
         self.verify_latest: dict[tuple[str, str], dict[str, Any]] = {}
         self.verify_runs: list[dict[str, Any]] = []
@@ -239,7 +241,16 @@ class Store:
             self.versions[key].append(rec)
             self.current[key] = rec
         elif rtype == "review":
-            self.review_state[(rec["line"], rec["part"])] = rec
+            key = (rec["line"], rec["part"])
+            # 旧卷里的 review 记录没有 target_seq（旧请求省略序号）：
+            # 按重放顺序，此时 self.current 正是该结论登记时生效的版本。
+            target_seq = rec.get("target_seq")
+            if target_seq is None:
+                cur = self.current.get(key)
+                target_seq = int(cur["seq"]) if cur is not None else 0
+                rec = dict(rec)
+                rec["target_seq"] = target_seq
+            self.review_state[key][int(target_seq)] = rec
         elif rtype == "gate":
             self.gate_state[rec["line"]] = rec
         elif rtype == "verify_run":
@@ -299,9 +310,54 @@ class Store:
             fsync_dir(self.wal_dir)
             return rec
 
+    def find_version(self, line: str, part: str, target_seq: int) -> dict[str, Any] | None:
+        """按签收序号定位某件的历史版本 signed 记录；不存在返回 None。"""
+        for rec in self.versions.get((line, part), ()):  # type: ignore[arg-type]
+            if int(rec["seq"]) == int(target_seq):
+                return rec
+        return None
+
     def add_review(
-        self, line: str, part: str, action: str, note: str | None
+        self,
+        line: str,
+        part: str,
+        action: str,
+        note: str | None,
+        target_seq: int | None = None,
     ) -> dict[str, Any]:
+        """登记单件复核结论（pending=报待核 / approve=核准）。
+
+        - target_seq 为空（旧请求）：结论记在受理时该件的当前生效版本；
+        - target_seq 非空：必须命中该件的某个签收版本（换版后仍可登记原版）；
+        - approve 前对该版本正文做 sha256 校验：正文缺失或与签收时不符一律拒绝，
+          不写 WAL、不动该版本既有结论（“须拒绝核准并保留原结论”）。
+
+        正文哈希在全局锁外完成（固定 1 MiB 分块、内存恒定），避免 64 MiB 件
+        核准时长时间挡住其他件的签收。
+        """
+        key = (line, part)
+        with self._lock:
+            cur = self.current.get(key)
+            if cur is None:
+                raise APIError(404, "REPORT_NOT_FOUND", f"件 {line}/{part} 未签收")
+            if target_seq is None:
+                version_rec = cur
+            else:
+                version_rec = self.find_version(line, part, target_seq)
+                if version_rec is None:
+                    raise APIError(
+                        404,
+                        "REPORT_VERSION_NOT_FOUND",
+                        f"件 {line}/{part} 不存在签收序号 {target_seq} 的版本",
+                        {"line": line, "part": part, "requested_seq": target_seq,
+                         "current_seq": int(cur["seq"])},
+                    )
+
+        if action == "approve":
+            # 与下载同一套校验：缺失 404 BLOB_MISSING，损坏 409 REPORT_CORRUPT；
+            # 抛错即直接返回，WAL 不追加、原结论保留。
+            self.verify_blob_for_download(version_rec)
+
         with self._lock:
             seq = self._next_seq_locked()
             rec: dict[str, Any] = {
@@ -310,6 +366,7 @@ class Store:
                 "type": "review",
                 "line": line,
                 "part": part,
+                "target_seq": int(version_rec["seq"]),
                 "action": action,  # pending=报待核 / approve=单件核准
                 "note": note,
             }
@@ -402,7 +459,9 @@ class Store:
 
     def part_view(self, rec: dict[str, Any]) -> dict[str, Any]:
         key = (rec["line"], rec["part"])
-        review = self.review_state.get(key)
+        # 结论按版取：版本列表里每个版本只显示登记在本版 seq 上的结论；
+        # 产线台账传入当前版记录，自然只显示当前版结论。
+        review = self.review_state.get(key, {}).get(int(rec["seq"]))
         latest_verify = self.verify_latest.get(key)
         current_seq = rec["seq"]
         verify_state: str | None = None
@@ -418,8 +477,10 @@ class Store:
             "sha256": rec["sha256"],
             "blob_relpath": rec["blob"],
             "signed_at": rec["ts"],
+            "review_target_seq": int(rec["seq"]),
             "review_state": review["action"] if review else None,
             "review_record_seq": review["seq"] if review else None,
+            "review_note": review.get("note") if review else None,
             "verify_state": verify_state,
             "retest_required": retest_required,
         }

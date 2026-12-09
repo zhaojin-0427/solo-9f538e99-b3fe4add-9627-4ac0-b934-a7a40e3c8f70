@@ -49,7 +49,7 @@ python3 scripts/drill.py --backend local \
 | `GET` | `/api/v1/lines/{line}/parts/{part}/versions` | 同件号全部签收版本（原件 + 历次补测） |
 | `GET` | `/api/v1/lines` / `/api/v1/lines/{line}` | 产线汇总 / 产线台账（每件状态与计数） |
 | `POST` | `/api/v1/lines/{line}/review-gate` | `{"mode":"paused"\|"active"}` 暂停/恢复该线核验（不影响签收下载） |
-| `POST` | `/api/v1/lines/{line}/parts/{part}/review` | `{"action":"pending"\|"approve"}` 单件报待核 / 核准交付 |
+| `POST` | `/api/v1/lines/{line}/parts/{part}/review` | `{"action":"pending"\|"approve", "seq":<可选签收序号>}` 按版登记复核；approve 前校验正文，缺失/不符拒绝并保留原结论 |
 | `POST` | `/api/v1/lines/{line}/verify` | 全量正文校验，返回每件结果与损坏件号 |
 | `GET` | `/api/v1/lines/{line}/retest-list` | 该线须补测件号清单 |
 | `GET` | `/api/v1/retest-list` | 全局须补测清单 |
@@ -66,22 +66,29 @@ python3 scripts/drill.py --backend local \
 - **损坏检测与补测闭环**：核验/下载均比对 sha256；`verify_run` 入 WAL；补测清单只认
   “最近核验针对**当前生效版本**且损坏”的件。原件号补测签收后当前版本 seq 前进，该件自动退出清单，
   原号下载即取新报告；状态全部来自 WAL 重放，重启不变。
+- **复核结论按签收版本隔离**：复核结论（报待核/核准）带 `target_seq` 挂在具体签收版本上。
+  复核员从下载响应头 `X-Report-Seq` 取签收序号、在 `review` 请求体回传 `seq` 即可登记到指定版本，
+  换版后也能给原版补登记；旧请求省略 `seq` 时结论记在受理时的当前版。**核准前强制 sha256 校验**：
+  正文缺失（`404 BLOB_MISSING`）或与签收时不符（`409 REPORT_CORRUPT`）一律拒绝且不写 WAL，
+  该版本既有结论原样保留。版本列表逐版显示各自结论；产线台账只显示当前版结论。
+  旧 WAL 中无 `target_seq` 的历史记录在重放时自动归到登记时生效的版本。
 - **RSS 约束**：全程流式分块（256 KiB 写 / 1 MiB 哈希与发送），单 uvicorn worker，
-  不缓存正文；`/health` 暴露 `/proc/self/status` 的 `VmHWM`；Compose 另设 `mem_limit: 128m`。
-  实测峰值约 48–51 MiB（见演练报告）。
+  不缓存正文；核准的正文哈希在全局锁外执行，两份 64 MiB 报告并发核准也不阻塞其他件签收；
+  `/health` 暴露 `/proc/self/status` 的 `VmHWM`；Compose 另设 `mem_limit: 128m`。
+  实测峰值约 48–50 MiB（见演练报告）。
 
 ## 目录
 
 ```
 app/                 FastAPI 应用（main 路由 / storage WAL+Blob 引擎 / config / errors / runtime）
-scripts/drill.py     端到端演练脚本（标准库，docker|local 双后端，112 项断言 + RSS 断言）
+scripts/drill.py     端到端演练脚本（标准库，docker|local 双后端，136 项断言 + RSS 断言）
 scripts/volume_tool.py  卷内工具（tmp-list / corrupt / sha256，演练损坏正文用）
 docker-compose.yml   服务 + 命名卷 ndt_data + 128m 内存上限 + 健康检查
 Dockerfile           python:3.11-slim，单 uvicorn worker
 requirements.txt     钉版本依赖
 docs/IMPLEMENTATION.md  实现说明（架构、协议、恢复、API、考核映射）
 docs/DRILL_REPORT.md    实测结果与待补项
-docs/drill-result.json  最近一次规范演练的机器可读结果（112/112）
+docs/drill-result.json  最近一次规范演练的机器可读结果（136/136）
 ```
 
 ## 文档

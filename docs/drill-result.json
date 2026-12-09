@@ -1,6 +1,6 @@
 {
   "drill": "ndt-archive-drill",
-  "started_at": "2026-12-08T23:15:32.555141Z",
+  "started_at": "2026-12-09T05:22:02.394609Z",
   "backend": "local",
   "base_url": "http://127.0.0.1:18080",
   "config": {
@@ -17,7 +17,7 @@
     {
       "name": "GET /health 返回 200 且 status=ok",
       "ok": true,
-      "detail": "{\"status\": \"ok\", \"service\": \"ndt-archive\", \"version\": \"1.0.0\", \"data_dir\": \"/tmp/ndt-drill-data\", \"wal_last_seq\": 0, \"line_part_counts\": {}, \"rss_kb\": 43476, \"peak_rss_kb\": 43476, \"rss_limit_mib\": 128, \"rss_within_limit\": true}"
+      "detail": "{\"status\": \"ok\", \"service\": \"ndt-archive\", \"version\": \"1.1.0\", \"data_dir\": \"/tmp/ndt-drill-data\", \"wal_last_seq\": 0, \"line_part_counts\": {}, \"rss_kb\": 43368, \"peak_rss_kb\": 43368, \"rss_limit_mib\": 128, \"rss_within_limit\": true}"
     },
     {
       "name": "/docs Swagger 页面可访问",
@@ -202,7 +202,7 @@
     {
       "name": "定位中段目标件 A-032 的卷内路径",
       "ok": true,
-      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-08T23:15:34.338506Z\", \"review_state\": null, \"review_record_seq\": null, \"verify"
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-09T05:22:04.390859Z\", \"review_target_seq\": 33, \"review_state\": null, \"review_r"
     },
     {
       "name": "签收 A/A-033（4 MiB，WAL 落盘）",
@@ -367,17 +367,17 @@
     {
       "name": "台账：A 签收 64 件",
       "ok": true,
-      "detail": "line={'line': 'A', 'gate': 'active', 'gate_reason': None, 'gate_record_seq': None, 'part_count': 64, 'signed_version_count': 64, 'review_counts': {'pending': 0, 'approve': 0, 'unreviewed': 64}, 'verify_counts': {'ok': 0, 'corrupt': 0, 'unchecked': 64}, 'retest_parts': [], 'parts': [{'line': 'A', 'part': 'A-001', 'seq': 1, 'size': 4194304, 'sha256': 'dac120e5971a8ca86c20882400e181d65746092a47463934c4ecc6e7f45c6ac7', 'blob_relpath': 'blobs/A/A-001/00000001-dac120e5971a8ca8.bin', 'signed_at': '2026-12-08T23:15:33.127561Z', 'review_state': None, 'review_record_seq': None, 'verify_state': None, 'retest_required': False}, {'line': 'A', 'part': 'A-002', 'seq': 3, 'size': 4194304, 'sha256': '1749f585ed2fb9bf8e0b7aef2407a40a9ee4d72c2ddf23bd060a4a31187eb804', 'blob_relpath': 'blobs/A/A-002/00000003-1749f585ed2fb9bf.bin', 'signed_at': '2026-12-08T23:15:33.197934Z', 'review_state': None, 'review_record_seq': None, 'verify_state': None, 'retest_required': False}, {'line': 'A', 'part': 'A-003', 'seq': 4, 'size': 4194304, 'sha256': '1a462406368c8390ac7f1bc9c3e3f2a26e759e38a44101823e9578a7785536ae', 'blob_relpath': 'blobs/A/A-003/00000004-1a462406368c8390.bin', 'signed_at': '2026-12-08T23:15:33.23"
+      "detail": "line={'line': 'A', 'gate': 'active', 'gate_reason': None, 'gate_record_seq': None, 'part_count': 64, 'signed_version_count': 64, 'review_counts': {'pending': 0, 'approve': 0, 'unreviewed': 64}, 'verify_counts': {'ok': 0, 'corrupt': 0, 'unchecked': 64}, 'retest_parts': [], 'parts': [{'line': 'A', 'part': 'A-001', 'seq': 1, 'size': 4194304, 'sha256': 'dac120e5971a8ca86c20882400e181d65746092a47463934c4ecc6e7f45c6ac7', 'blob_relpath': 'blobs/A/A-001/00000001-dac120e5971a8ca8.bin', 'signed_at': '2026-12-09T05:22:03.046892Z', 'review_target_seq': 1, 'review_state': None, 'review_record_seq': None, 'review_note': None, 'verify_state': None, 'retest_required': False}, {'line': 'A', 'part': 'A-002', 'seq': 3, 'size': 4194304, 'sha256': '1749f585ed2fb9bf8e0b7aef2407a40a9ee4d72c2ddf23bd060a4a31187eb804', 'blob_relpath': 'blobs/A/A-002/00000003-1749f585ed2fb9bf.bin', 'signed_at': '2026-12-09T05:22:03.135062Z', 'review_target_seq': 3, 'review_state': None, 'review_record_seq': None, 'review_note': None, 'verify_state': None, 'retest_required': False}, {'line': 'A', 'part': 'A-003', 'seq': 4, 'size': 4194304, 'sha256': '1a462406368c8390ac7f1bc9c3e3f2a26e759e38a44101823e9578a7785536ae', 'blob_rel"
     },
     {
       "name": "台账：B 签收 1 件",
       "ok": true,
-      "detail": "line={'line': 'B', 'gate': 'active', 'gate_reason': None, 'gate_record_seq': None, 'part_count': 1, 'signed_version_count': 1, 'review_counts': {'pending': 0, 'approve': 0, 'unreviewed': 1}, 'verify_counts': {'ok': 0, 'corrupt': 0, 'unchecked': 1}, 'retest_parts': [], 'parts': [{'line': 'B', 'part': 'B-001', 'seq': 2, 'size': 4194304, 'sha256': '4aad698653fd87bf6524d1b39029554ac2e7239d4b99ef0ad273ca165b57952d', 'blob_relpath': 'blobs/B/B-001/00000002-4aad698653fd87bf.bin', 'signed_at': '2026-12-08T23:15:33.164619Z', 'review_state': None, 'review_record_seq': None, 'verify_state': None, 'retest_required': False}]}"
+      "detail": "line={'line': 'B', 'gate': 'active', 'gate_reason': None, 'gate_record_seq': None, 'part_count': 1, 'signed_version_count': 1, 'review_counts': {'pending': 0, 'approve': 0, 'unreviewed': 1}, 'verify_counts': {'ok': 0, 'corrupt': 0, 'unchecked': 1}, 'retest_parts': [], 'parts': [{'line': 'B', 'part': 'B-001', 'seq': 2, 'size': 4194304, 'sha256': '4aad698653fd87bf6524d1b39029554ac2e7239d4b99ef0ad273ca165b57952d', 'blob_relpath': 'blobs/B/B-001/00000002-4aad698653fd87bf.bin', 'signed_at': '2026-12-09T05:22:03.089283Z', 'review_target_seq': 2, 'review_state': None, 'review_record_seq': None, 'review_note': None, 'verify_state': None, 'retest_required': False}]}"
     },
     {
       "name": "强停前卷上 tmp 暂存已有半截正文（>1 MiB 且 < 4 MiB）",
       "ok": true,
-      "detail": "{\"name\": \"upload-1f0552c8be674729b0d7a61fd97e05f9.part\", \"size\": 2097152}"
+      "detail": "{\"name\": \"upload-4343170aafc944c1b548ba1cb46dad24.part\", \"size\": 2097152}"
     },
     {
       "name": "服务已被强停（健康检查不可达）",
@@ -392,7 +392,7 @@
     {
       "name": "重启后 /health 正常",
       "ok": true,
-      "detail": "{\"status\": \"ok\", \"service\": \"ndt-archive\", \"version\": \"1.0.0\", \"data_dir\": \"/tmp/ndt-drill-data\", \"wal_last_seq\": 65, \"line_part_counts\": {\"A\": 64, \"B\": 1}, \"rss_kb\": 43388, \"peak_rss_kb\": 43388, \"rss_limit_mib\": 128, \"rss_within_limit\": true}"
+      "detail": "{\"status\": \"ok\", \"service\": \"ndt-archive\", \"version\": \"1.1.0\", \"data_dir\": \"/tmp/ndt-drill-data\", \"wal_last_seq\": 65, \"line_part_counts\": {\"A\": 64, \"B\": 1}, \"rss_kb\": 43628, \"peak_rss_kb\": 43628, \"rss_limit_mib\": 128, \"rss_within_limit\": true}"
     },
     {
       "name": "WAL 重放后最后序号=65（64+1 条签收）",
@@ -442,7 +442,7 @@
     {
       "name": "乙线全量核验通过（2 件均完好）",
       "ok": true,
-      "detail": "status=200 body={\"run_id\": \"5183df78d690484fbaae1cfd53f68130\", \"record_seq\": 68, \"line\": \"B\", \"checked\": 2, \"corrupt_count\": 0, \"retest_parts\": [], \"results\": [{\"line\": \"B\", \"part\": \"B-001\", \"seq\": 2, \"ok\": true, \"expected_sha256\": \"4aad698653fd87bf6524d1b39029554ac2e7239d4b99ef0ad273ca165b57952d\", \"actual_sha256\":"
+      "detail": "status=200 body={\"run_id\": \"9b688f7bfbb746a88c843ed51c473a2c\", \"record_seq\": 68, \"line\": \"B\", \"checked\": 2, \"corrupt_count\": 0, \"retest_parts\": [], \"results\": [{\"line\": \"B\", \"part\": \"B-001\", \"seq\": 2, \"ok\": true, \"expected_sha256\": \"4aad698653fd87bf6524d1b39029554ac2e7239d4b99ef0ad273ca165b57952d\", \"actual_sha256\":"
     },
     {
       "name": "暂停核验不影响甲线数据面：A-001 仍可下载且一致",
@@ -460,14 +460,29 @@
       "detail": "failures=[]"
     },
     {
-      "name": "甲线 20 件逐件核准成功（含事后查出损坏的 A-032）",
+      "name": "损坏件 A-032 报待核成功（pending 不校验正文）",
+      "ok": true,
+      "detail": "status=200 body={\"line\": \"A\", \"part\": \"A-032\", \"review_state\": \"pending\", \"seq\": 33, \"target_seq\": 33, \"record_seq\": 90, \"message\": \"已报待核（签收序号 33 的版本）\"}"
+    },
+    {
+      "name": "损坏件 A-032 核准被拒：409 REPORT_CORRUPT（正文与签收时不符）",
+      "ok": true,
+      "detail": "approve_fail=[('A-032', 409, 'REPORT_CORRUPT')]"
+    },
+    {
+      "name": "其余 19 件逐件核准成功",
       "ok": true,
       "detail": "failures=[]"
     },
     {
-      "name": "甲线复核计数 待核20/核准20/未复核24",
+      "name": "拒核准后 A-032 原结论保留（仍 pending，未被改写/核准）",
       "ok": true,
-      "detail": "{\"pending\": 20, \"approve\": 20, \"unreviewed\": 24}"
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-09T05:22:04.390859Z\", \"review_target_seq\": 33, \"review_state\": \"pending\", \"rev"
+    },
+    {
+      "name": "甲线复核计数 待核21/核准19/未复核24",
+      "ok": true,
+      "detail": "{\"pending\": 21, \"approve\": 19, \"unreviewed\": 24}"
     },
     {
       "name": "甲线全量核验覆盖 64 件",
@@ -527,7 +542,52 @@
     {
       "name": "件号保留全部版本（原件 + 补测件，共 2 个签收版本）",
       "ok": true,
-      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"current_seq\": 111, \"versions\": [{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-08T23:15:34.338506Z\", \"review_state\": \"approve\", \"review_record_seq\": 101, \"verify_state\": \"corrupt\", \"retest_requ"
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"current_seq\": 111, \"versions\": [{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-09T05:22:04.390859Z\", \"review_target_seq\": 33, \"review_state\": \"pending\", \"review_record_seq\": 90, \"review_note\": "
+    },
+    {
+      "name": "换版后新版不带旧版核准结论（补测新版 review_state 为空）",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 111, \"size\": 4194304, \"sha256\": \"cb304681a8eb61e81af2cbd7e1533d784195033d2b91bd378d8e7338f33ac927\", \"blob_relpath\": \"blobs/A/A-032/00000111-cb304681a8eb61e8.bin\", \"signed_at\": \"2026-12-09T05:22:09.159795Z\", \"review_target_seq\": 111, \"review_state\": null, \"review"
+    },
+    {
+      "name": "旧版结论保留在旧版上（A-032 原件仍为阶段 6 登记的 pending）",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-09T05:22:04.390859Z\", \"review_target_seq\": 33, \"review_state\": \"pending\", \"rev"
+    },
+    {
+      "name": "产线台账只显示当前版结论（A-032 当前补测版为未复核）",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 111, \"size\": 4194304, \"sha256\": \"cb304681a8eb61e81af2cbd7e1533d784195033d2b91bd378d8e7338f33ac927\", \"blob_relpath\": \"blobs/A/A-032/00000111-cb304681a8eb61e8.bin\", \"signed_at\": \"2026-12-09T05:22:09.159795Z\", \"review_target_seq\": 111, \"review_state\": null, \"review"
+    },
+    {
+      "name": "下载响应头 X-Report-Seq 即补测新版签收序号",
+      "ok": true,
+      "detail": "header=111 want=111"
+    },
+    {
+      "name": "带签收序号核准补测新版成功",
+      "ok": true,
+      "detail": "status=200 body={\"line\": \"A\", \"part\": \"A-032\", \"review_state\": \"approve\", \"seq\": 111, \"target_seq\": 111, \"record_seq\": 112, \"message\": \"已单件核准，可交付（签收序号 111 的版本）\"}"
+    },
+    {
+      "name": "换版后给损坏原版登记核准被拒 409 REPORT_CORRUPT",
+      "ok": true,
+      "detail": "status=409 body={\"error\": {\"code\": \"REPORT_CORRUPT\", \"message\": \"件 A/A-032 正文校验和与签收记录不一致，拒绝下载，须补测\", \"details\": {\"line\": \"A\", \"part\": \"A-032\", \"expected_sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"actual"
+    },
+    {
+      "name": "换版后仍可给原版登记 pending（按版隔离，不影响新版核准）",
+      "ok": true,
+      "detail": "status=200 body={\"line\": \"A\", \"part\": \"A-032\", \"review_state\": \"pending\", \"seq\": 33, \"target_seq\": 33, \"record_seq\": 113, \"message\": \"已报待核（签收序号 33 的版本）\"}"
+    },
+    {
+      "name": "版本列表逐版结论：原版 pending / 补测新版 approve，互不串改",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"current_seq\": 111, \"versions\": [{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-09T05:22:04.390859Z\", \"review_target_seq\": 33, \"review_state\": \"pending\", \"review_record_seq\": 113, \"review_note\":"
+    },
+    {
+      "name": "复核请求带不存在的签收序号 -> 404 REPORT_VERSION_NOT_FOUND",
+      "ok": true,
+      "detail": "status=404 body={\"error\": {\"code\": \"REPORT_VERSION_NOT_FOUND\", \"message\": \"件 A/A-032 不存在签收序号 99999999 的版本\", \"details\": {\"line\": \"A\", \"part\": \"A-032\", \"requested_seq\": 99999999, \"current_seq\": 111}}}"
     },
     {
       "name": "第二次重启后 /health 正常",
@@ -570,60 +630,128 @@
       "detail": "status=200"
     },
     {
+      "name": "旧卷件 v1 签收",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "卷工具注入旧式 review 记录（无 target_seq、crc 合法）",
+      "ok": true,
+      "detail": "{\"appended\": true, \"wal\": \"/tmp/ndt-drill-data/wal/wal.log\", \"seq\": 116, \"has_target_seq\": false, \"record\": {\"seq\": 116, \"ts\": \"2026-12-09T05:22:10.240877Z\", \"type\": \"review\", \"line\": \"A\", \"part\": \"A-LEG\", \"action\": \"approve\", \"note\": \"old-client record without seq\", \"crc\": \"316dc14a\"}}"
+    },
+    {
+      "name": "重启后旧式结论归到登记时生效版本（v1=approve）",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-LEG\", \"seq\": 115, \"size\": 4194304, \"sha256\": \"1de102c6105b6623dd755f180c88119a9f8773b247d1360a877d8592af93e9d0\", \"blob_relpath\": \"blobs/A/A-LEG/00000115-1de102c6105b6623.bin\", \"signed_at\": \"2026-12-09T05:22:10.190200Z\", \"review_target_seq\": 115, \"review_state\": \"approve\", \"r"
+    },
+    {
+      "name": "旧卷件 v2 补测签收（当前版前进）",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "版本列表逐版：v1 保留旧式 approve / v2 无结论",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-LEG\", \"current_seq\": 117, \"versions\": [{\"line\": \"A\", \"part\": \"A-LEG\", \"seq\": 115, \"size\": 4194304, \"sha256\": \"1de102c6105b6623dd755f180c88119a9f8773b247d1360a877d8592af93e9d0\", \"blob_relpath\": \"blobs/A/A-LEG/00000115-1de102c6105b6623.bin\", \"signed_at\": \"2026-12-09T05:22:10.190200Z\", \"review_target_seq\": 115, \"review_state\": \"approve\", \"review_record_seq\": 116, \"review_note"
+    },
+    {
+      "name": "再次原卷重启后逐版结论仍可查（v1 approve / v2 空）",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-LEG\", \"current_seq\": 117, \"versions\": [{\"line\": \"A\", \"part\": \"A-LEG\", \"seq\": 115, \"size\": 4194304, \"sha256\": \"1de102c6105b6623dd755f180c88119a9f8773b247d1360a877d8592af93e9d0\", \"blob_relpath\": \"blobs/A/A-LEG/00000115-1de102c6105b6623.bin\", \"signed_at\": \"2026-12-09T05:22:10.190200Z\", \"review_target_seq\": 115, \"review_state\": \"approve\", \"review_record_seq\": 116, \"review_note"
+    },
+    {
+      "name": "64 MiB 大报告签收 A-BIG1",
+      "ok": true,
+      "detail": "status=200 size=67108864"
+    },
+    {
+      "name": "64 MiB 大报告签收 A-BIG2",
+      "ok": true,
+      "detail": "status=200 size=67108864"
+    },
+    {
+      "name": "两份 64 MiB 核准期间其他件仍能签收（新产线 C 两件）",
+      "ok": true,
+      "detail": "detail=[('C-001', 200), ('C-002', 200)]"
+    },
+    {
+      "name": "两份 64 MiB 报告均核准成功（流式 sha256，未读入整份正文）",
+      "ok": true,
+      "detail": "{\"A-BIG2\": [200, {\"line\": \"A\", \"part\": \"A-BIG2\", \"review_state\": \"approve\", \"seq\": 119, \"target_seq\": 119, \"record_seq\": 121, \"message\": \"已单件核准，可交付（签收序号 119 的版本）\"}], \"A-BIG1\": [200, {\"line\": \"A\", \"part\": \"A-BIG1\", \"review_state\": \"approve\", \"seq\": 118, \"target_seq\": 118, \"record_seq\": 122, \"message\": \"已单件核准，可交付（签收序号 118 的版本）\"}]}"
+    },
+    {
+      "name": "并发期间签收的 C 线进入台账",
+      "ok": true,
+      "detail": "lines=['A', 'B', 'C']"
+    },
+    {
+      "name": "并发核准后 /health 自报峰值 RSS 仍 <= 128 MiB",
+      "ok": true,
+      "detail": "peak_rss_kb=50152 (49.0 MiB)"
+    },
+    {
       "name": "服务进程全程峰值 RSS <= 128 MiB",
       "ok": true,
-      "detail": "实测 VmHWM 峰值 49308 KiB = 48.2 MiB，上限 131072 KiB"
+      "detail": "实测 VmHWM 峰值 51276 KiB = 50.1 MiB，上限 131072 KiB"
     }
   ],
   "events": [
     {
-      "t": "2026-12-08T23:15:32.556804Z",
+      "t": "2026-12-09T05:22:02.396231Z",
       "msg": "===== 阶段：0 启动 Docker Compose / 本地服务（全新卷） ====="
     },
     {
-      "t": "2026-12-08T23:15:33.086839Z",
+      "t": "2026-12-09T05:22:02.976233Z",
       "msg": "===== 阶段：1 两线交错签收：A×64（每份 4 MiB）、B×1 ====="
     },
     {
-      "t": "2026-12-08T23:15:35.764649Z",
+      "t": "2026-12-09T05:22:05.740154Z",
       "msg": "===== 阶段：2 甲线再交 A-065，发送一半时 SIGKILL 强停服务 ====="
     },
     {
-      "t": "2026-12-08T23:15:36.538832Z",
+      "t": "2026-12-09T05:22:06.524877Z",
       "phase": "crash",
       "leftover_tmp": {
         "tmp_dir": "/tmp/ndt-drill-data/tmp",
         "tmp_files": [
           {
-            "name": "upload-1f0552c8be674729b0d7a61fd97e05f9.part",
+            "name": "upload-4343170aafc944c1b548ba1cb46dad24.part",
             "size": 2097152
           }
         ]
       }
     },
     {
-      "t": "2026-12-08T23:15:36.538902Z",
+      "t": "2026-12-09T05:22:06.524953Z",
       "msg": "===== 阶段：3 停机后损坏原卷上 A-032 中段正文（翻转 4096 字节） ====="
     },
     {
-      "t": "2026-12-08T23:15:36.590108Z",
+      "t": "2026-12-09T05:22:06.567691Z",
       "msg": "===== 阶段：4 用原卷重启服务，校验 WAL 恢复与未提交件不入账 ====="
     },
     {
-      "t": "2026-12-08T23:15:37.147654Z",
+      "t": "2026-12-09T05:22:07.125723Z",
       "msg": "===== 阶段：5 暂停甲线核验；乙线仍取旧件 B-001、签收新件 B-002（multipart） ====="
     },
     {
-      "t": "2026-12-08T23:15:37.414187Z",
-      "msg": "===== 阶段：6 恢复甲线核验：20 件报待核、20 件单件核准（含 A-032），随后全量核验 ====="
+      "t": "2026-12-09T05:22:07.293537Z",
+      "msg": "===== 阶段：6 恢复甲线核验：20 件报待核、19 件核准 + 损坏件 A-032 核准被拒且保留原结论，随后全量核验 ====="
     },
     {
-      "t": "2026-12-08T23:15:39.709448Z",
+      "t": "2026-12-09T05:22:09.108927Z",
       "msg": "===== 阶段：7 以原件号 A-032 签收补测报告（新 4 MiB 正文） ====="
     },
     {
-      "t": "2026-12-08T23:15:39.793016Z",
+      "t": "2026-12-09T05:22:09.273091Z",
       "msg": "===== 阶段：8 再次强停并用原卷重启，验证补测结果与清单状态持久化 ====="
+    },
+    {
+      "t": "2026-12-09T05:22:10.145033Z",
+      "msg": "===== 阶段：9 旧卷兼容：注入无签收序号的旧式复核记录，原卷重启后逐版查结论 ====="
+    },
+    {
+      "t": "2026-12-09T05:22:11.370237Z",
+      "msg": "===== 阶段：10 两份 64 MiB 大报告并发核准，并发交错签收其他件，核对 RSS ====="
     }
   ],
   "corruption": {
@@ -637,38 +765,40 @@
     "A-032"
   ],
   "phase_timings": {
-    "0_start": 0.53,
-    "1_sign_interleaved": 2.68,
-    "2_crash_half_upload": 0.77,
-    "3_corrupt_blob": 0.05,
+    "0_start": 0.58,
+    "1_sign_interleaved": 2.76,
+    "2_crash_half_upload": 0.78,
+    "3_corrupt_blob": 0.04,
     "4_restart_recovery": 0.56,
-    "5_b_line_isolation": 0.27,
-    "6_review_verify_retest_list": 2.3,
-    "7_retest_sign": 0.08,
-    "8_final_restart": 0.86
+    "5_b_line_isolation": 0.17,
+    "6_review_verify_retest_list": 1.82,
+    "7_retest_sign": 0.16,
+    "8_final_restart": 0.87,
+    "9_legacy_wal_compat": 1.23,
+    "10_concurrent_big_review_rss": 1.45
   },
   "partial_evidence": {
-    "name": "upload-1f0552c8be674729b0d7a61fd97e05f9.part",
+    "name": "upload-4343170aafc944c1b548ba1cb46dad24.part",
     "size": 2097152
   },
   "rss": {
-    "samples": 28,
-    "max_current_rss_kb": 49308,
-    "max_peak_rss_kb": 49308,
+    "samples": 33,
+    "max_current_rss_kb": 51276,
+    "max_peak_rss_kb": 51276,
     "final_health": {
-      "rss_kb": 46388,
-      "peak_rss_kb": 46388,
-      "wal_last_seq": 112
+      "rss_kb": 50152,
+      "peak_rss_kb": 50152,
+      "wal_last_seq": 123
     },
     "limit_kb": 131072,
-    "max_peak_rss_kb_overall": 49308,
+    "max_peak_rss_kb_overall": 51276,
     "within_limit_128mib": true
   },
-  "finished_at": "2026-12-08T23:15:40.665007Z",
-  "duration_s": 8.1,
+  "finished_at": "2026-12-09T05:22:12.832069Z",
+  "duration_s": 10.4,
   "summary": {
-    "total": 112,
-    "passed": 112,
+    "total": 136,
+    "passed": 136,
     "failed": 0,
     "fatal": null
   }

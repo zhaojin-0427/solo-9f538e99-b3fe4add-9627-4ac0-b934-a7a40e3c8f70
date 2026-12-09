@@ -38,7 +38,7 @@ WAL 每行一条 JSON 记录，全局单调 `seq` 从 1 开始；每条记录带
 | type | 关键字段 | 含义 |
 |---|---|---|
 | `signed` | `line, part, size, sha256, blob` | 一次报告签收（原件或补测）；`blob` 为相对 `/data` 的不可变正文路径 |
-| `review` | `line, part, action=pending\|approve, note` | 复核结论：报待核 / 单件核准 |
+| `review` | `line, part, target_seq, action=pending\|approve, note` | 复核结论：报待核 / 单件核准；`target_seq` 为结论所挂的签收版本序号（旧卷记录缺省该字段，重放时归到登记时当前版） |
 | `gate` | `line, mode=active\|paused, reason` | 产线核验开关（暂停只拦核验类操作，不拦签收/下载） |
 | `verify_run` | `line, run_id, results[]{line,part,seq,ok,expected_sha256,actual_sha256,size}` | 一次全量正文核验的逐件结果 |
 
@@ -46,7 +46,8 @@ WAL 每行一条 JSON 记录，全局单调 `seq` 从 1 开始；每条记录带
 
 - `current[(line,part)]`：该件号**当前生效**的最新 `signed` 记录；
 - `versions[(line,part)]`：同件号全部签收版本（原件 + 历次补测），用于版本接口与审计；
-- `review_state[(line,part)]`：最新复核结论；
+- `review_state[(line,part)][target_seq]`：**按签收版本隔离**的最新复核结论。换版后新版不继承旧版
+  结论，旧版结论原样保留；版本列表逐版展示，产线台账只取当前版对应条目；
 - `gate_state[line]`：最新核验开关（缺省 `active`）；
 - `verify_latest[(line,part)]`：最近一次核验中针对该件的结果（含其核验时的 `seq`）。
 
@@ -83,8 +84,9 @@ blob 路径全部由服务端用 seq 与 sha 前缀生成，不接受客户端�
 | WAL 追加写了半行崩溃 | `wal.log` 尾部残行 | 重放时 crc/JSON/seq 校验失败，截断到该行起点并 fsync |
 | 已签收后正文被外部损坏（题目 A-032） | blob 字节与 WAL  sha 不符 | 台账与清单仍在；核验/下载按 sha 检出损坏 |
 
-WAL 重放逐条校验 crc32 与 `seq == 期望序号`；演练终态 WAL 共 112 条、seq 1..112 连续
-（67 条 signed = 甲 64 + 乙 B-001/B-002 + A-032 补测 1；40 条 review；2 条 gate；3 条 verify_run）。
+WAL 重放逐条校验 crc32 与 `seq == 期望序号`；复核修复后的演练终态 WAL 共 123 条、seq 1..123
+连续，其中 signed=70（甲 64 + 乙 B-001/B-002 + A-032 补测 1 + 旧卷件 A-LEG 两版 2）、
+review 含带 `target_seq` 的新格式记录与 1 条卷工具注入的旧式无序号记录、gate=2、verify_run=3。
 
 ## 4. 损坏检测、补测清单与原件号补测闭环
 
@@ -100,7 +102,7 @@ WAL 重放逐条校验 crc32 与 `seq == 期望序号`；演练终态 WAL 共 11
   - 核验发现 A-032（seq 33）损坏 → 清单 `[A-032]`；
   - 用**同一元件号**提交补测报告 → 新增 signed 记录 seq 111 成为 current；
     旧损坏结果的 seq=33 与当前 seq=111 不匹配 → A-032 **立即退出清单**，无需额外“销项”操作；
-  - 再跑一次 verify（seq 112 的 run）确认新正文完好；
+  - 再跑一次 verify（新的 `verify_run` 记录）确认新正文完好；
   - 所有状态都在 WAL 里，两次强停重启后清单与“原号取新报告”的行为保持一致。
 - 历史版本保留：`GET .../versions` 可看到 seq 33（被损坏的原件，仍在卷上但不再被下载）
   与 seq 111（补测件）。
@@ -115,12 +117,35 @@ WAL 重放逐条校验 crc32 与 `seq == 期望序号`；演练终态 WAL 共 11
 - 其他产线的 gate 状态独立，乙线在甲线暂停期间照常取 B-001、签 B-002、跑 verify。
 
 `mode:"active"` 恢复后，单件复核与全量核验继续。复核动作本身也是 WAL 事件，
-重启后 `/api/v1/lines/A` 的 `review_counts` 与每件 `review_state` 仍在
-（演练中 20 件 pending、20 件 approve、24 件未复核的计数在重启后可查）。
+重启后 `/api/v1/lines/A` 的 `review_counts` 与每件 `review_state` 仍在。
+
+### 5.1 复核结论的按版隔离与核准前正文校验（本次修复重点）
+
+修复前复核结论只按 `(line, part)` 存一份：产线按原件号交补测报告后，新版会显示旧版的核准结论；
+且核准接口不校验正文，复核员甚至能核准一份正文损坏、根本无法下载的报告。修复后的规则：
+
+1. **结论挂版本**：每条 `review` WAL 记录带 `target_seq`，内存索引改为
+   `review_state[(line,part)][target_seq]`。补测换版只前进 `current`，不动旧版条目——
+   新版默认无结论，旧版结论可在版本列表逐版查询；产线台账以当前版 `signed` 记录取结论，
+   因而只显示当前版。
+2. **签收序号回执**：下载响应头 `X-Report-Seq`（与版本列表、单件元数据里的 `seq` 同源）
+   即该版本的签收序号。复核员在 `POST .../review` 请求体回传 `seq` 即可定位版本；
+   换版后传旧版序号仍能给原版登记。序号不属于该件任一版本时返回
+   `404 REPORT_VERSION_NOT_FOUND`（details 带 current_seq）。
+3. **旧请求兼容**：请求体省略 `seq` 时，结论记在受理时该件的当前生效版本；
+   旧卷 WAL 中没有 `target_seq` 的历史 `review` 记录，重放到该记录时以当时的
+   `current[(line,part)]` 补全归属（演练阶段 9 用卷工具 `legacy-review` 实写旧式记录验证）。
+4. **核准强制校验、拒绝即保留原结论**：`action=approve` 先在全局锁外对目标版本正文做
+   sha256 校验（与下载同一函数）：文件缺失 → `404 BLOB_MISSING`；校验和不符 →
+   `409 REPORT_CORRUPT`。任一失败都在追加 WAL 之前返回，该版本既有结论（如早先的 pending）
+   原样保留。`pending`（报待核）不读正文，损坏件仍可报待核。
+5. **并发与内存**：正文哈希以 1 MiB 分块进行、内存恒定，且放在全局锁外，两份 64 MiB 报告
+   并发核准时其他件的签收/登记不被阻塞（演练阶段 10 实测，全程 VmHWM ≤ 128 MiB）。
 
 ## 6. RSS ≤ 128 MiB 的工程措施与度量
 
-- 流式上传/下载/哈希，固定小块缓冲；不在内存累积报告；
+- 流式上传/下载/哈希，固定小块缓冲；不在内存累积报告；复核核准的 sha256 在全局锁外执行，
+  大文件核准不阻塞其他件的签收与登记；
 - 单 uvicorn worker（`--workers 1`），不启用 `[standard]` 的额外事件循环实现；
 - 无 pandas/NumPy 等重型依赖；WAL 按行流式重放（verify_run 结果数组仅几十 KB）；
 - `/health` 解析 `/proc/self/status` 的 `VmRSS`（当前）与 `VmHWM`（进程生命周期峰值，KiB）；
@@ -128,10 +153,8 @@ WAL 重放逐条校验 crc32 与 `seq == 期望序号`；演练终态 WAL 共 11
   最终断言 `max_peak <= 128*1024 KiB`；
 - `docker-compose.yml` 同时设置 `mem_limit: 128m` 与 `memswap_limit: 128m` 作为 cgroup 硬上限。
 
-实测（Python 3.11、同版本钉死依赖）：完整 112 项演练期间服务进程 `VmHWM` 峰值
-**约 48–51 MiB**（三次运行分别 50.2 / 50.1（垫片编排）/ 48.2 MiB），距上限有充足余量。
-容器内 `python:3.11-slim` 的基线与本机 `/usr/bin/python3 + --target` 依赖目录一致
-（同一批 wheel、同一版本），预期容器内数值同量级。
+实测（Python 3.11、同版本钉死依赖）：含两份 64 MiB 报告并发核准的完整 136 项演练期间，
+服务进程 `VmHWM` 峰值 **48.8 MiB**（`docs/drill-result.json`），距 128 MiB 上限有充足余量。
 
 ## 7. Docker Compose 部署
 
@@ -154,7 +177,9 @@ WAL 重放逐条校验 crc32 与 `seq == 期望序号`；演练终态 WAL 共 11
    返回体含 `accepted:true` 与 sha256 即签收完成；
 3. **核验流程 / `POST .../review-gate`** 可暂停某线（body `{"mode":"paused"}`）；
 4. 对单件调用 **`POST .../parts/{part}/review`**，body `{"action":"pending"}` 报待核，
-   或 `{"action":"approve"}` 核准交付；
+   或 `{"action":"approve"}` 核准交付；要登记到指定版本时附上下载响应头
+   `X-Report-Seq` 拿到的 `seq`（如 `{"action":"approve","seq":111}`），省略则记当前版；
+   正文缺失/损坏时核准返回 `BLOB_MISSING`/`REPORT_CORRUPT` 且原结论保留；
 5. 交件完成后调用 **`POST /api/v1/lines/A/verify`**；
 6. 打开 **`GET /api/v1/lines/A/retest-list`**（或全局 `/api/v1/retest-list`）得到须补测件号；
 7. 对坏件调用 **`GET .../download`** 会看到 `409 REPORT_CORRUPT`；
@@ -175,7 +200,7 @@ WAL 重放逐条校验 crc32 与 `seq == 期望序号`；演练终态 WAL 共 11
 |---|---|---|
 | FastAPI 按产线+件号提交/下载原始报告 | `app/main.py` 提交/下载路由 | 65+ 次提交、63+ 次下载逐件 sha 比对 |
 | 提交记 WAL 并落盘才签收 | `storage.py::commit_signed`（fsync 顺序） | 签收响应均带 sha/seq；崩溃件无记录 |
-| Python 演练脚本、两线交错、4 MiB、甲 64 乙 1 | `scripts/drill.py` | 112 项检查全过；WAL seq 顺序 A-001,B-001,A-002… |
+| Python 演练脚本、两线交错、4 MiB、甲 64 乙 1 | `scripts/drill.py` | 136 项检查全过；WAL seq 顺序 A-001,B-001,A-002… |
 | 甲再交一份写到一半强停 | `drill.open_half_upload` + `backend.kill` | 卷上残件 2,097,152 B；服务不可达 |
 | 停机后损坏甲中段已签收正文 | `scripts/volume_tool.py corrupt`（A-032，offset=2 MiB，翻转 4096 B） | 损坏后 sha 变化；重启后核验检出 |
 | 原卷重启；甲暂停时乙取旧签新 | 命名卷/同数据目录；gate 语义 | B-001 一致、B-002 multipart 签收并一致、B verify 全 ok |
@@ -185,5 +210,11 @@ WAL 重放逐条校验 crc32 与 `seq == 期望序号`；演练终态 WAL 共 11
 | 未提交件不入账 | WAL 只在完整提交后追加；启动清 tmp | A-065 `404 REPORT_NOT_FOUND`；件数仍 64/1 |
 | 其余件按原号取回且正文一致 | 流式 FileResponse + 客户端 sha 比对 | 63/63 一致，含响应头 sha |
 | 补测按原件号签收后退出清单、原号取新、重启依旧 | 同 key 新 signed 版本 + 清单 seq 匹配规则 + WAL 重放 | 清单清空、新 sha 命中、二次重启后仍命中、再核验全 ok |
-| 全程峰值 RSS ≤ 128 MiB | 流式/单 worker/VmHWM 采样/`mem_limit` | 实测峰值 48.2 MiB（最终规范跑） |
+| 换版后新版不显示旧版核准结论 | `review_state[(line,part)][target_seq]` 按版索引 + `part_view` 按本版 seq 取结论 | 阶段 7：补测新版 review_state 为空、原版 pending 保留 |
+| 凭下载响应签收序号登记，换版后可登记原版 | 下载头 `X-Report-Seq`；`ReviewIn.seq` → `Store.find_version` | 阶段 7：带 seq 核准新版、给损坏原版登记 pending 均命中正确版本 |
+| 正文缺失/与签收时不符拒绝核准且保留原结论 | `add_review` 核准前 `verify_blob_for_download`，失败不写 WAL | 阶段 6 损坏件 409 且仍 pending；HTTP 补充测试 BLOB_MISSING 404 |
+| 版本列表按版显示结论；台账只显示当前版 | `part_view` 按版取条目；`line_detail` 只传 current 记录 | 阶段 7 逐版 approve/pending 断言；台账当前版无结论断言 |
+| 旧请求省略序号 → 记受理时当前版；旧卷无序号记录归登记时版本 | `ReviewIn.seq` 缺省取 current；`_apply` 对无 `target_seq` 记录补当前版 seq | 阶段 9：卷工具实写旧式 WAL，重启后归 v1，再重启逐版可查 |
+| 两份 64 MiB 并发核准不阻塞其他件签收，峰值 RSS ≤ 128 MiB | 哈希锁外、1 MiB 分块、单 worker 不缓存正文 | 阶段 10：并发核准中 C 线两件正常签收，VmHWM 48.8 MiB |
+| 全程峰值 RSS ≤ 128 MiB | 流式/单 worker/VmHWM 采样/`mem_limit` | 实测峰值 48.8 MiB（136 项规范跑） |
 | Docker Compose 启动、/docs 操作 | `Dockerfile`、`docker-compose.yml` | /docs 200 且 OpenAPI 含双上传类型（本地实跑验证；Compose 编排代码经垫片验证，见报告待补项） |

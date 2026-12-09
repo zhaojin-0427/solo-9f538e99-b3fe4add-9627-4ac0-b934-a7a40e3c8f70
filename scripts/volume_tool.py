@@ -11,6 +11,9 @@
   tmp-list                      列出 tmp/ 下的暂存文件（强杀写到一半的残件）
   corrupt --path <相对路径>     翻转正文 [offset, offset+length) 区间的每个字节
   sha256 --path <相对路径>      计算文件 sha256
+  legacy-review --line --part --action [--note]
+                                向 WAL 追加一条旧式 review 记录（不含 target_seq），
+                                用于验证旧卷重启后“无序号结论归到登记时生效版本”
 """
 from __future__ import annotations
 
@@ -19,7 +22,14 @@ import hashlib
 import json
 import os
 import sys
+import zlib
+from datetime import datetime, timezone
 from pathlib import Path
+
+
+def crc32_hex(obj: dict) -> str:
+    body = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return f"{zlib.crc32(body.encode('utf-8')) & 0xFFFFFFFF:08x}"
 
 
 def _resolve_within(data_dir: Path, rel: str) -> Path:
@@ -87,6 +97,44 @@ def cmd_sha256(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_legacy_review(args: argparse.Namespace) -> int:
+    """追加一条没有 target_seq 字段的旧式 review WAL 记录（模拟旧版本服务的卷）。
+
+    seq 取现有 WAL 最后序号 + 1，crc 按服务端同一规则计算，保证重启重放可被接受。
+    """
+    wal = Path(args.data_dir) / "wal" / "wal.log"
+    if not wal.is_file():
+        raise SystemExit(f"WAL 不存在: {wal}")
+    last_seq = 0
+    with open(wal, "rb") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            try:
+                last_seq = max(last_seq, int(json.loads(line.decode("utf-8"))["seq"]))
+            except (ValueError, KeyError, json.JSONDecodeError):
+                continue
+    rec = {
+        "seq": last_seq + 1,
+        "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+        "type": "review",
+        "line": args.line,
+        "part": args.part,
+        "action": args.action,
+        "note": args.note,
+        # 刻意不写 target_seq：这就是旧版本服务留下的记录格式
+    }
+    rec["crc"] = crc32_hex(rec)
+    line = (json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+    with open(wal, "ab") as fh:
+        fh.write(line)
+        fh.flush()
+        os.fsync(fh.fileno())
+    print(json.dumps({"appended": True, "wal": str(wal), "seq": rec["seq"],
+                      "has_target_seq": False, "record": rec}, ensure_ascii=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="NDT 归档卷维护工具")
     parser.add_argument("--data-dir", default=os.environ.get("NDT_DATA_DIR", "/data"))
@@ -102,6 +150,12 @@ def main(argv: list[str] | None = None) -> int:
     p_sha = sub.add_parser("sha256", help="计算文件 sha256")
     p_sha.add_argument("--path", required=True)
 
+    p_legacy = sub.add_parser("legacy-review", help="追加旧式（无 target_seq）review WAL 记录")
+    p_legacy.add_argument("--line", required=True)
+    p_legacy.add_argument("--part", required=True)
+    p_legacy.add_argument("--action", choices=["pending", "approve"], required=True)
+    p_legacy.add_argument("--note", default=None)
+
     args = parser.parse_args(argv)
     if args.cmd == "tmp-list":
         return cmd_tmp_list(args)
@@ -109,6 +163,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_corrupt(args)
     if args.cmd == "sha256":
         return cmd_sha256(args)
+    if args.cmd == "legacy-review":
+        return cmd_legacy_review(args)
     return 2
 
 
