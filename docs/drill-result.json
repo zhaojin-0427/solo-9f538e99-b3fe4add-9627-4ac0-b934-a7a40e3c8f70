@@ -1,0 +1,675 @@
+{
+  "drill": "ndt-archive-drill",
+  "started_at": "2026-12-08T23:15:32.555141Z",
+  "backend": "local",
+  "base_url": "http://127.0.0.1:18080",
+  "config": {
+    "report_mib": 4,
+    "line_a": "A",
+    "line_b": "B",
+    "a_count": 64,
+    "b_count": 1,
+    "corrupt_part": "A-032",
+    "crash_part": "A-065",
+    "rss_limit_mib": 128
+  },
+  "checks": [
+    {
+      "name": "GET /health 返回 200 且 status=ok",
+      "ok": true,
+      "detail": "{\"status\": \"ok\", \"service\": \"ndt-archive\", \"version\": \"1.0.0\", \"data_dir\": \"/tmp/ndt-drill-data\", \"wal_last_seq\": 0, \"line_part_counts\": {}, \"rss_kb\": 43476, \"peak_rss_kb\": 43476, \"rss_limit_mib\": 128, \"rss_within_limit\": true}"
+    },
+    {
+      "name": "/docs Swagger 页面可访问",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "OpenAPI 覆盖提交/下载/核验/补测全部路径",
+      "ok": true,
+      "detail": "missing=[]"
+    },
+    {
+      "name": "提交接口同时支持 multipart(/docs 上传) 与 octet-stream",
+      "ok": true,
+      "detail": "['application/octet-stream', 'multipart/form-data']"
+    },
+    {
+      "name": "签收 A/A-001（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-001\", \"seq\": 1, \"size\": 4194304, \"sha256\": \"dac120e5971a8ca86c20882400e181d65746092a47463934c4ecc6e7f45c6ac7\", \"blob_relpath\": \"blobs/A/A"
+    },
+    {
+      "name": "交错签收 B/B-001",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"B\", \"part\": \"B-001\", \"seq\": 2, \"size\": 4194304, \"sha256\": \"4aad698653fd87bf6524d1b39029554ac2e7239d4b99ef0ad273ca165b57952d\", \"blob_relpath\": \"blobs/B/B"
+    },
+    {
+      "name": "签收 A/A-002（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-002\", \"seq\": 3, \"size\": 4194304, \"sha256\": \"1749f585ed2fb9bf8e0b7aef2407a40a9ee4d72c2ddf23bd060a4a31187eb804\", \"blob_relpath\": \"blobs/A/A"
+    },
+    {
+      "name": "签收 A/A-003（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-003\", \"seq\": 4, \"size\": 4194304, \"sha256\": \"1a462406368c8390ac7f1bc9c3e3f2a26e759e38a44101823e9578a7785536ae\", \"blob_relpath\": \"blobs/A/A"
+    },
+    {
+      "name": "签收 A/A-004（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-004\", \"seq\": 5, \"size\": 4194304, \"sha256\": \"950fcd48b5afa97e8ce835d9dfdccfe68f85dad98230901b6b3ac8207c9384d0\", \"blob_relpath\": \"blobs/A/A"
+    },
+    {
+      "name": "签收 A/A-005（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-005\", \"seq\": 6, \"size\": 4194304, \"sha256\": \"b5439ab1ad5e14e21c1fb9398246d4d36cc949d20afb690b16d8bcabcccf4301\", \"blob_relpath\": \"blobs/A/A"
+    },
+    {
+      "name": "签收 A/A-006（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-006\", \"seq\": 7, \"size\": 4194304, \"sha256\": \"850b7e11ae552f94c6b9b1a73d3b02b7f724865b2f9493a9abf016ffbaf7519b\", \"blob_relpath\": \"blobs/A/A"
+    },
+    {
+      "name": "签收 A/A-007（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-007\", \"seq\": 8, \"size\": 4194304, \"sha256\": \"5d8b3dfde97e08f3e2f6e267ba1b06810378c409ae25c2459855f3f6444d4952\", \"blob_relpath\": \"blobs/A/A"
+    },
+    {
+      "name": "签收 A/A-008（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-008\", \"seq\": 9, \"size\": 4194304, \"sha256\": \"4009779f9db12cdff95030f3b5934805db4f6a96258a0847adfd47cda3f59c18\", \"blob_relpath\": \"blobs/A/A"
+    },
+    {
+      "name": "签收 A/A-009（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-009\", \"seq\": 10, \"size\": 4194304, \"sha256\": \"52b01697852330690c7ab6bb823fd33fc49207b426bbcb6673a8ed7787e53f12\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-010（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-010\", \"seq\": 11, \"size\": 4194304, \"sha256\": \"74caa3c584b82e9d2c82fd5a69d4468e602bca5990dfb489e85537236c208367\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-011（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-011\", \"seq\": 12, \"size\": 4194304, \"sha256\": \"2b9d4533fd78e7f80c1b394d9150456e2c4c52324b42707a8e7ce98e42e2f1ba\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-012（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-012\", \"seq\": 13, \"size\": 4194304, \"sha256\": \"e18187e3962cf80d7583b43a8dec7966188eb659bf6b05d05ce6a08ac33ed397\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-013（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-013\", \"seq\": 14, \"size\": 4194304, \"sha256\": \"d4aab28bf47cc4b3e11c47543727fcb3413057350de851ef4c12ac6ec7d79e9e\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-014（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-014\", \"seq\": 15, \"size\": 4194304, \"sha256\": \"d064d25854dd724b06324d94c08cce493c10e8bb26bb610966f1fd0fd8467b1c\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-015（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-015\", \"seq\": 16, \"size\": 4194304, \"sha256\": \"85760e3a5b48d92b7370d43c39cb5df9b9497eb8a13c5c0df953b8ec68159d97\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-016（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-016\", \"seq\": 17, \"size\": 4194304, \"sha256\": \"805319a58598077d09aaf28758d7f9dead21b2852d28f7174e1fe8196d920700\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-017（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-017\", \"seq\": 18, \"size\": 4194304, \"sha256\": \"ed36644bae72c6239cdfe0cbbc6934cec567386b3ea0ce90a2c4ab942287716c\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-018（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-018\", \"seq\": 19, \"size\": 4194304, \"sha256\": \"0bc571dead3007444e032e7bd2c185be750c0483ad3ba895ebc74039d9f4e967\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-019（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-019\", \"seq\": 20, \"size\": 4194304, \"sha256\": \"776110758f05c1b134ca1125c007fdce3db637ec8451ec005e9a6f4b06766505\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-020（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-020\", \"seq\": 21, \"size\": 4194304, \"sha256\": \"d32c30e0cbea0a70b12d68cc39ce4b62f64a955601411787409f74268c8ec3da\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-021（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-021\", \"seq\": 22, \"size\": 4194304, \"sha256\": \"452d729a2045cc666198845e894099b003e1ec91454f1e62dc2b3efcbd88f132\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-022（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-022\", \"seq\": 23, \"size\": 4194304, \"sha256\": \"6822c8b92fbac7ce97ff36c1d62d37c86f74a264465b6cfaadd7018865abda34\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-023（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-023\", \"seq\": 24, \"size\": 4194304, \"sha256\": \"8bdb6f2f2e3195f0f3ea8ab5c976a76f2d2e9e24b8f866445cded77f5dece1a1\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-024（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-024\", \"seq\": 25, \"size\": 4194304, \"sha256\": \"f0e54c296638aec9171db8e20d2baa3e16014c7c5114483885c0917c4463f7e7\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-025（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-025\", \"seq\": 26, \"size\": 4194304, \"sha256\": \"7b9ac50c5a5427033d6fe627de6ad79e982b3651f18b7ee7cb4dbd4e2a948f45\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-026（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-026\", \"seq\": 27, \"size\": 4194304, \"sha256\": \"1a3cbae3b569d8022f91846c368377ced956852ca4e57ba9cddfa76546b7bcbc\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-027（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-027\", \"seq\": 28, \"size\": 4194304, \"sha256\": \"2d25bd80adf3744cebfa38c0fe02c57058fb013c680653c2558c04f1e43f098d\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-028（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-028\", \"seq\": 29, \"size\": 4194304, \"sha256\": \"c3acdffc67738e254a242b60b7902fa1ec9065225db7c27f3af8f4d082629b86\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-029（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-029\", \"seq\": 30, \"size\": 4194304, \"sha256\": \"0e14a03b54e97a150ba5ebf7dd5387f671f6e2f3bb334658a3001db1edbc0ea4\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-030（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-030\", \"seq\": 31, \"size\": 4194304, \"sha256\": \"4f5ad73a8705f07613e0d8cc2bb73e3d2116849ec4bb3b66c50065d7faf49ae6\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-031（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-031\", \"seq\": 32, \"size\": 4194304, \"sha256\": \"bcfc7fbf3f5763307a1e1ace28d6f03882e23dd5cd6ac88df183610699bf0632\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-032（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "定位中段目标件 A-032 的卷内路径",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-08T23:15:34.338506Z\", \"review_state\": null, \"review_record_seq\": null, \"verify"
+    },
+    {
+      "name": "签收 A/A-033（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-033\", \"seq\": 34, \"size\": 4194304, \"sha256\": \"48755a15f287816a5c4b08807a9fd72d1a5ce926e5a4a7aa15492af3e0624d56\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-034（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-034\", \"seq\": 35, \"size\": 4194304, \"sha256\": \"b433b192351df5b19943ec29b504a7cc1f83d128a30ea2b83736c2bf2ffa6cde\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-035（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-035\", \"seq\": 36, \"size\": 4194304, \"sha256\": \"49329abe655e50c307e8728601aa217a3494178a2644e11cd6567ceac2cf15fd\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-036（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-036\", \"seq\": 37, \"size\": 4194304, \"sha256\": \"98ca6fcd609a8d810bdc5e9344816d472573e75756d1bd1c495ae6ba88c2fc20\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-037（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-037\", \"seq\": 38, \"size\": 4194304, \"sha256\": \"fbbbca3eb242b9a8bd5ad1349b6a347bfcc6f89f27f61027f85816b78942c379\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-038（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-038\", \"seq\": 39, \"size\": 4194304, \"sha256\": \"765210af012e43ea130eb2c1d2cefcbd16d1dff3c2285a8af5d783e30d77524c\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-039（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-039\", \"seq\": 40, \"size\": 4194304, \"sha256\": \"194d1d0d255877ee222bbe503db9d991630d1b7910b42db40c7a57621e112592\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-040（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-040\", \"seq\": 41, \"size\": 4194304, \"sha256\": \"30bc5768f589adad89f5aab94dcbc03ef8852c2361db957cdf07c426b59ba71e\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-041（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-041\", \"seq\": 42, \"size\": 4194304, \"sha256\": \"523184d97d78d601a2e9aaa2722dedb91b51a89f1e876e1be15c2ef7cb46b63b\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-042（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-042\", \"seq\": 43, \"size\": 4194304, \"sha256\": \"2625bc31266172eaf40cb7dbd3357c8a58af4be4f6d7054803f1465542a11e54\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-043（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-043\", \"seq\": 44, \"size\": 4194304, \"sha256\": \"e3a55b39cdd933d9f2dab0f1908d71e0be37d45891c205adacd95960451322ce\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-044（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-044\", \"seq\": 45, \"size\": 4194304, \"sha256\": \"bc0cd41b2eab461e5e52dac8ec7048049669ba9df32dbe29b877445d2b550b06\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-045（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-045\", \"seq\": 46, \"size\": 4194304, \"sha256\": \"7086d04dac95e41eaa4edc20f80ad56d9f285478f049d52aff54ca6d24bd4a5a\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-046（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-046\", \"seq\": 47, \"size\": 4194304, \"sha256\": \"d094e276ca73732737811427c1d9ae88695453f2ca5fb9efaee586392451e60e\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-047（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-047\", \"seq\": 48, \"size\": 4194304, \"sha256\": \"4603384ec80ea6f8e8a489663d125bf5ab69c24b31af0fe82f57597c854e6f6f\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-048（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-048\", \"seq\": 49, \"size\": 4194304, \"sha256\": \"5e3f4d899e915815959354c971d844390df94f97457c8ffd46677585e7538343\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-049（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-049\", \"seq\": 50, \"size\": 4194304, \"sha256\": \"1e3826c783116e131035da1ed713f870cfc6d5ab8d2b8ef88ea9bd2c2a061e13\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-050（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-050\", \"seq\": 51, \"size\": 4194304, \"sha256\": \"8f4ea982f5ebb64c401d512a721f9a5b4b2f7d7d4d5909da8345b0f4b0d9926b\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-051（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-051\", \"seq\": 52, \"size\": 4194304, \"sha256\": \"642561ba87fdcde306048dbfd2bef95867507e83fba6346987e5fa4d026428e2\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-052（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-052\", \"seq\": 53, \"size\": 4194304, \"sha256\": \"dc9e200dc461c25a6d47c809184e59486e227850d0aaca6681689613a6435b95\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-053（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-053\", \"seq\": 54, \"size\": 4194304, \"sha256\": \"e454c3d5e3d77fb851d4e6735bd0049746edc0201e9de0fd78cca04e689477b8\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-054（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-054\", \"seq\": 55, \"size\": 4194304, \"sha256\": \"d2c84f1e531488e397bd505bc86b0a85600fe34a081f71f13ef25425c8e31f03\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-055（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-055\", \"seq\": 56, \"size\": 4194304, \"sha256\": \"f00383154fe07abd894389962bf18fe21267affde673e3b2b1a5e7b9e8466589\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-056（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-056\", \"seq\": 57, \"size\": 4194304, \"sha256\": \"a8d221cd9f7ec78d80d45d4e9e8b94de21cda26f8f17e43e713d1df608e2ab24\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-057（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-057\", \"seq\": 58, \"size\": 4194304, \"sha256\": \"857c1512dafa77c357c5bee52bd268179c91953ca2f6d74a4e2c395173946de1\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-058（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-058\", \"seq\": 59, \"size\": 4194304, \"sha256\": \"881ecfc1b456401717ddd4e5deba0e5f1c26350657d6b8a71e0f55e84544b4cf\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-059（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-059\", \"seq\": 60, \"size\": 4194304, \"sha256\": \"7a8c1ab08dc39ac0dc8d6bc1fda4f83dddcc42a7842155a009119d6270adad03\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-060（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-060\", \"seq\": 61, \"size\": 4194304, \"sha256\": \"986b5f86554b59ba2e917f5cef83a6064528b4f774a2d998c92ebc1d1ac8900b\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-061（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-061\", \"seq\": 62, \"size\": 4194304, \"sha256\": \"6b2f27a79861fd277be61e5dfc9b6cf027a34509e6bee1291727ab313910ed08\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-062（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-062\", \"seq\": 63, \"size\": 4194304, \"sha256\": \"78e1b4d9a5bb3985572a578678e417ac582b86fae953568cd0af55cc658fe91b\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-063（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-063\", \"seq\": 64, \"size\": 4194304, \"sha256\": \"ad551e61095ba0c89d849ce4b8f1ce9ab86ebfbbf9baa37642e44ad72c761db7\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "签收 A/A-064（4 MiB，WAL 落盘）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-064\", \"seq\": 65, \"size\": 4194304, \"sha256\": \"b7449168d6a2bcf5f1d1e25a0f0fe27a268b6f8c787ec9f87bcccbf00b483d47\", \"blob_relpath\": \"blobs/A/"
+    },
+    {
+      "name": "台账：A 签收 64 件",
+      "ok": true,
+      "detail": "line={'line': 'A', 'gate': 'active', 'gate_reason': None, 'gate_record_seq': None, 'part_count': 64, 'signed_version_count': 64, 'review_counts': {'pending': 0, 'approve': 0, 'unreviewed': 64}, 'verify_counts': {'ok': 0, 'corrupt': 0, 'unchecked': 64}, 'retest_parts': [], 'parts': [{'line': 'A', 'part': 'A-001', 'seq': 1, 'size': 4194304, 'sha256': 'dac120e5971a8ca86c20882400e181d65746092a47463934c4ecc6e7f45c6ac7', 'blob_relpath': 'blobs/A/A-001/00000001-dac120e5971a8ca8.bin', 'signed_at': '2026-12-08T23:15:33.127561Z', 'review_state': None, 'review_record_seq': None, 'verify_state': None, 'retest_required': False}, {'line': 'A', 'part': 'A-002', 'seq': 3, 'size': 4194304, 'sha256': '1749f585ed2fb9bf8e0b7aef2407a40a9ee4d72c2ddf23bd060a4a31187eb804', 'blob_relpath': 'blobs/A/A-002/00000003-1749f585ed2fb9bf.bin', 'signed_at': '2026-12-08T23:15:33.197934Z', 'review_state': None, 'review_record_seq': None, 'verify_state': None, 'retest_required': False}, {'line': 'A', 'part': 'A-003', 'seq': 4, 'size': 4194304, 'sha256': '1a462406368c8390ac7f1bc9c3e3f2a26e759e38a44101823e9578a7785536ae', 'blob_relpath': 'blobs/A/A-003/00000004-1a462406368c8390.bin', 'signed_at': '2026-12-08T23:15:33.23"
+    },
+    {
+      "name": "台账：B 签收 1 件",
+      "ok": true,
+      "detail": "line={'line': 'B', 'gate': 'active', 'gate_reason': None, 'gate_record_seq': None, 'part_count': 1, 'signed_version_count': 1, 'review_counts': {'pending': 0, 'approve': 0, 'unreviewed': 1}, 'verify_counts': {'ok': 0, 'corrupt': 0, 'unchecked': 1}, 'retest_parts': [], 'parts': [{'line': 'B', 'part': 'B-001', 'seq': 2, 'size': 4194304, 'sha256': '4aad698653fd87bf6524d1b39029554ac2e7239d4b99ef0ad273ca165b57952d', 'blob_relpath': 'blobs/B/B-001/00000002-4aad698653fd87bf.bin', 'signed_at': '2026-12-08T23:15:33.164619Z', 'review_state': None, 'review_record_seq': None, 'verify_state': None, 'retest_required': False}]}"
+    },
+    {
+      "name": "强停前卷上 tmp 暂存已有半截正文（>1 MiB 且 < 4 MiB）",
+      "ok": true,
+      "detail": "{\"name\": \"upload-1f0552c8be674729b0d7a61fd97e05f9.part\", \"size\": 2097152}"
+    },
+    {
+      "name": "服务已被强停（健康检查不可达）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "损坏操作改变了目标正文 sha256",
+      "ok": true,
+      "detail": "{\"path\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"size\": 4194304, \"offset\": 2097152, \"length\": 4096, \"sha256_after\": \"5be4ce777fa4ce0d6eb4d9c6f3fbfc3da9962399b1cbfc35331ef58bd0b33edd\"}"
+    },
+    {
+      "name": "重启后 /health 正常",
+      "ok": true,
+      "detail": "{\"status\": \"ok\", \"service\": \"ndt-archive\", \"version\": \"1.0.0\", \"data_dir\": \"/tmp/ndt-drill-data\", \"wal_last_seq\": 65, \"line_part_counts\": {\"A\": 64, \"B\": 1}, \"rss_kb\": 43388, \"peak_rss_kb\": 43388, \"rss_limit_mib\": 128, \"rss_within_limit\": true}"
+    },
+    {
+      "name": "WAL 重放后最后序号=65（64+1 条签收）",
+      "ok": true,
+      "detail": "wal_last_seq=65"
+    },
+    {
+      "name": "写到一半的 A-065 未入账（404 REPORT_NOT_FOUND）",
+      "ok": true,
+      "detail": "status=404 body={\"error\": {\"code\": \"REPORT_NOT_FOUND\", \"message\": \"件 A/A-065 未签收（台账中无记录）\", \"details\": {}}}"
+    },
+    {
+      "name": "重启后台账仍为 A×64 / B×1",
+      "ok": true,
+      "detail": "{\"A\": 64, \"B\": 1}"
+    },
+    {
+      "name": "启动恢复已清空 tmp 半截残件",
+      "ok": true,
+      "detail": "{\"tmp_dir\": \"/tmp/ndt-drill-data/tmp\", \"tmp_files\": []}"
+    },
+    {
+      "name": "甲线核验开关置为 paused",
+      "ok": true,
+      "detail": "status=200 body={\"line\": \"A\", \"gate\": \"paused\", \"record_seq\": 66, \"reason\": \"演练：重启后甲线核验暂停，观察乙线不受影响\", \"message\": \"核验已暂停：该产线的复核登记/全量核验被拒绝；提交与下载照常\"}"
+    },
+    {
+      "name": "暂停期间甲线复核登记被拒绝（409 REVIEW_PAUSED）",
+      "ok": true,
+      "detail": "status=409 body={\"error\": {\"code\": \"REVIEW_PAUSED\", \"message\": \"产线 A 核验处于暂停状态，不能登记复核结论；请先恢复核验\", \"details\": {}}}"
+    },
+    {
+      "name": "乙线旧件 B-001 可下载且正文与签收时一致",
+      "ok": true,
+      "detail": "status=200 len=4194304 sha=4aad698653fd87bf"
+    },
+    {
+      "name": "乙线签收新件 B-002（/docs 同款 multipart 上传）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"B\", \"part\": \"B-002\", \"seq\": 67, \"size\": 4194304, \"sha256\": \"b3c28a7ac227f0fc550ee35735a9d6f99ab41e7732eef6e1f06449b37d38ed98\", \"blob_relpath\": \"blobs/B/"
+    },
+    {
+      "name": "乙线新件 B-002 按原号取回且一致",
+      "ok": true,
+      "detail": "status=200 len=4194304"
+    },
+    {
+      "name": "乙线全量核验通过（2 件均完好）",
+      "ok": true,
+      "detail": "status=200 body={\"run_id\": \"5183df78d690484fbaae1cfd53f68130\", \"record_seq\": 68, \"line\": \"B\", \"checked\": 2, \"corrupt_count\": 0, \"retest_parts\": [], \"results\": [{\"line\": \"B\", \"part\": \"B-001\", \"seq\": 2, \"ok\": true, \"expected_sha256\": \"4aad698653fd87bf6524d1b39029554ac2e7239d4b99ef0ad273ca165b57952d\", \"actual_sha256\":"
+    },
+    {
+      "name": "暂停核验不影响甲线数据面：A-001 仍可下载且一致",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "甲线核验恢复 active",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "甲线 20 件逐件报待核成功",
+      "ok": true,
+      "detail": "failures=[]"
+    },
+    {
+      "name": "甲线 20 件逐件核准成功（含事后查出损坏的 A-032）",
+      "ok": true,
+      "detail": "failures=[]"
+    },
+    {
+      "name": "甲线复核计数 待核20/核准20/未复核24",
+      "ok": true,
+      "detail": "{\"pending\": 20, \"approve\": 20, \"unreviewed\": 24}"
+    },
+    {
+      "name": "甲线全量核验覆盖 64 件",
+      "ok": true,
+      "detail": "checked=64"
+    },
+    {
+      "name": "核验发现恰有 1 件正文损坏，件号为中段目标 A-032",
+      "ok": true,
+      "detail": "[{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"ok\": false, \"expected_sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"actual_sha256\": \"5be4ce777fa4ce0d6eb4d9c6f3fbfc3da9962399b1cbfc35331ef58bd0b33edd\", \"size\": 4194304}]"
+    },
+    {
+      "name": "甲线须补测清单 == [A-032]",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"count\": 1, \"parts\": [\"A-032\"], \"items\": [{\"line\": \"A\", \"part\": \"A-032\", \"current_seq\": 33, \"expected_sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"actual_sha256\": \"5be4ce777fa4ce0d6eb4d9c6f3fbfc3da9962399b1cbfc35331ef58bd0b33edd\", \"verified_run_seq\": 33, \"reason\": \"报告正文校验和不一致（正文损坏/被改写）\"}]}"
+    },
+    {
+      "name": "全局须补测清单仅含 (A, A-032)",
+      "ok": true,
+      "detail": "[[\"A\", \"A-032\"]]"
+    },
+    {
+      "name": "坏件 A-032 下载被拒绝：409 REPORT_CORRUPT",
+      "ok": true,
+      "detail": "status=409 code=REPORT_CORRUPT"
+    },
+    {
+      "name": "下载响应头 X-Report-Sha256 与签收记录一致",
+      "ok": true,
+      "detail": "header=dac120e5971a8ca86c20882400e181d65746092a47463934c4ecc6e7f45c6ac7"
+    },
+    {
+      "name": "其余 63 件甲线报告全部按原号取回且正文与签收时一致",
+      "ok": true,
+      "detail": "downloaded=63 mismatches=[]"
+    },
+    {
+      "name": "补测报告按原件号签收成功（产生新版本 seq 前进）",
+      "ok": true,
+      "detail": "status=200 resp={\"accepted\": true, \"message\": \"报告已写入 WAL 并 fsync 落盘，签收完成\", \"line\": \"A\", \"part\": \"A-032\", \"seq\": 111, \"size\": 4194304, \"sha256\": \"cb304681a8eb61e81af2cbd7e1533d784195033d2b91bd378d8e7338f33ac927\", \"blob_relpath\": \"blobs/A"
+    },
+    {
+      "name": "补测签收后甲线补测清单清空（该件退出）",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"count\": 0, \"parts\": [], \"items\": []}"
+    },
+    {
+      "name": "全局补测清单清空",
+      "ok": true,
+      "detail": "{\"count\": 0, \"items\": []}"
+    },
+    {
+      "name": "按原号 A-032 下载到的是补测新报告",
+      "ok": true,
+      "detail": "status=200 sha=cb304681a8eb61e8"
+    },
+    {
+      "name": "件号保留全部版本（原件 + 补测件，共 2 个签收版本）",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"part\": \"A-032\", \"current_seq\": 111, \"versions\": [{\"line\": \"A\", \"part\": \"A-032\", \"seq\": 33, \"size\": 4194304, \"sha256\": \"8c962c15c117cf45d08f95e1110c580fe313767f64b35398aad5dd674609ccb1\", \"blob_relpath\": \"blobs/A/A-032/00000033-8c962c15c117cf45.bin\", \"signed_at\": \"2026-12-08T23:15:34.338506Z\", \"review_state\": \"approve\", \"review_record_seq\": 101, \"verify_state\": \"corrupt\", \"retest_requ"
+    },
+    {
+      "name": "第二次重启后 /health 正常",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "重启后按原号 A-032 仍取到补测新报告",
+      "ok": true,
+      "detail": "status=200 sha=cb304681a8eb61e8"
+    },
+    {
+      "name": "重启后补测清单仍为空",
+      "ok": true,
+      "detail": "{\"line\": \"A\", \"count\": 0, \"parts\": [], \"items\": []}"
+    },
+    {
+      "name": "重启后甲线全量核验全部完好（含补测件新正文）",
+      "ok": true,
+      "detail": "{\"checked\": 64, \"corrupt_count\": 0, \"retest_parts\": []}"
+    },
+    {
+      "name": "重启后台账件数不变：甲 64 / 乙 2",
+      "ok": true,
+      "detail": "{\"A\": 64, \"B\": 2}"
+    },
+    {
+      "name": "重启后抽查 A/A-001 正文一致",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "重启后抽查 B/B-001 正文一致",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "重启后抽查 B/B-002 正文一致",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "服务进程全程峰值 RSS <= 128 MiB",
+      "ok": true,
+      "detail": "实测 VmHWM 峰值 49308 KiB = 48.2 MiB，上限 131072 KiB"
+    }
+  ],
+  "events": [
+    {
+      "t": "2026-12-08T23:15:32.556804Z",
+      "msg": "===== 阶段：0 启动 Docker Compose / 本地服务（全新卷） ====="
+    },
+    {
+      "t": "2026-12-08T23:15:33.086839Z",
+      "msg": "===== 阶段：1 两线交错签收：A×64（每份 4 MiB）、B×1 ====="
+    },
+    {
+      "t": "2026-12-08T23:15:35.764649Z",
+      "msg": "===== 阶段：2 甲线再交 A-065，发送一半时 SIGKILL 强停服务 ====="
+    },
+    {
+      "t": "2026-12-08T23:15:36.538832Z",
+      "phase": "crash",
+      "leftover_tmp": {
+        "tmp_dir": "/tmp/ndt-drill-data/tmp",
+        "tmp_files": [
+          {
+            "name": "upload-1f0552c8be674729b0d7a61fd97e05f9.part",
+            "size": 2097152
+          }
+        ]
+      }
+    },
+    {
+      "t": "2026-12-08T23:15:36.538902Z",
+      "msg": "===== 阶段：3 停机后损坏原卷上 A-032 中段正文（翻转 4096 字节） ====="
+    },
+    {
+      "t": "2026-12-08T23:15:36.590108Z",
+      "msg": "===== 阶段：4 用原卷重启服务，校验 WAL 恢复与未提交件不入账 ====="
+    },
+    {
+      "t": "2026-12-08T23:15:37.147654Z",
+      "msg": "===== 阶段：5 暂停甲线核验；乙线仍取旧件 B-001、签收新件 B-002（multipart） ====="
+    },
+    {
+      "t": "2026-12-08T23:15:37.414187Z",
+      "msg": "===== 阶段：6 恢复甲线核验：20 件报待核、20 件单件核准（含 A-032），随后全量核验 ====="
+    },
+    {
+      "t": "2026-12-08T23:15:39.709448Z",
+      "msg": "===== 阶段：7 以原件号 A-032 签收补测报告（新 4 MiB 正文） ====="
+    },
+    {
+      "t": "2026-12-08T23:15:39.793016Z",
+      "msg": "===== 阶段：8 再次强停并用原卷重启，验证补测结果与清单状态持久化 ====="
+    }
+  ],
+  "corruption": {
+    "path": "blobs/A/A-032/00000033-8c962c15c117cf45.bin",
+    "size": 4194304,
+    "offset": 2097152,
+    "length": 4096,
+    "sha256_after": "5be4ce777fa4ce0d6eb4d9c6f3fbfc3da9962399b1cbfc35331ef58bd0b33edd"
+  },
+  "retest_list_after_verify": [
+    "A-032"
+  ],
+  "phase_timings": {
+    "0_start": 0.53,
+    "1_sign_interleaved": 2.68,
+    "2_crash_half_upload": 0.77,
+    "3_corrupt_blob": 0.05,
+    "4_restart_recovery": 0.56,
+    "5_b_line_isolation": 0.27,
+    "6_review_verify_retest_list": 2.3,
+    "7_retest_sign": 0.08,
+    "8_final_restart": 0.86
+  },
+  "partial_evidence": {
+    "name": "upload-1f0552c8be674729b0d7a61fd97e05f9.part",
+    "size": 2097152
+  },
+  "rss": {
+    "samples": 28,
+    "max_current_rss_kb": 49308,
+    "max_peak_rss_kb": 49308,
+    "final_health": {
+      "rss_kb": 46388,
+      "peak_rss_kb": 46388,
+      "wal_last_seq": 112
+    },
+    "limit_kb": 131072,
+    "max_peak_rss_kb_overall": 49308,
+    "within_limit_128mib": true
+  },
+  "finished_at": "2026-12-08T23:15:40.665007Z",
+  "duration_s": 8.1,
+  "summary": {
+    "total": 112,
+    "passed": 112,
+    "failed": 0,
+    "fatal": null
+  }
+}

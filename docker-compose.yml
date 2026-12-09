@@ -1,0 +1,31 @@
+name: ndt-archive
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ndt-archive-api:1.0.0
+    container_name: ndt-archive-api
+    ports:
+      - "8000:8000"
+    environment:
+      # 所有持久化数据（WAL + 报告正文 + 暂存）都在 /data，对应命名卷 ndt_data
+      NDT_DATA_DIR: /data
+      NDT_MAX_BYTES: "67108864"
+    volumes:
+      - ndt_data:/data
+    # 演练要求服务进程全程峰值 RSS <= 128 MiB；这里再加一道 cgroup 硬上限
+    mem_limit: 128m
+    memswap_limit: 128m
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+volumes:
+  ndt_data:
+    name: ndt_data
